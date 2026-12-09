@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homework 9 - Correlation and Regression</title>
+<style>
+body{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif;line-height:1.65;color:#3d4a3e;max-width:1150px;margin:0 auto;padding:40px 30px;background:#FAF6F0}
+.nav-btn{text-decoration:none;color:#4a5c4d;font-weight:bold;border:2px solid #a3b899;padding:8px 18px;border-radius:12px;background:#FFFDF9;display:inline-block;margin-bottom:20px}
+.nav-btn:hover{background:#728c75;color:#FFFDF9;border-color:#728c75}
+a{color:#4a5c4d}
+h1{text-align:center;color:#4a5c4d;margin-bottom:5px;font-weight:normal}
+.subtitle{text-align:center;color:#728c75;font-style:italic;margin-bottom:40px}
+h2{color:#4a5c4d;border-bottom:2px solid #dcd4c4;padding-bottom:6px;margin-top:55px;font-weight:normal}
+h4{color:#5c705e;margin-bottom:6px;margin-top:22px;font-size:1.08em}
+.report-section{background:#EDF3EC;padding:28px 32px;border-radius:16px;border:1px solid #d2ded0;margin-top:25px}
+.report-section h3{color:#4a5c4d;margin-top:0;border-bottom:1px solid #c0ccbe;padding-bottom:8px}
+.report-section p,.report-section li{text-align:justify}
+.proof{background:#FFFDF9;border-left:4px solid #a3b899;padding:6px 18px;border-radius:0 12px 12px 0;margin:12px 0}
+.proof p,.proof li{text-align:justify}
+.math-block{background:#FFFDF9;padding:12px 16px;border:1px dashed #c0ccbe;border-radius:12px;text-align:center;font-style:italic;font-size:1.06em;margin:12px 0;color:#3d4a3e;overflow-x:auto}
+.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 3px}
+.frac>span{display:block;padding:0 4px;line-height:1.35}
+.frac>span:first-child{border-bottom:1px solid #4a5c4d}
+.box{background:#FFFDF9;padding:24px;border:1px solid #e0dacf;border-radius:16px;margin-top:25px;box-shadow:0 6px 15px rgba(114,140,117,.04)}
+.controls-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.control-panel{background:#F8F5EE;padding:14px;border-radius:12px;border:1px solid #e6dfd3}
+.control-panel label{display:block;font-weight:bold;font-size:.88em;color:#5c705e;margin-bottom:6px}
+.control-panel select,.control-panel input,.control-panel textarea{width:100%;padding:8px;border-radius:6px;border:1px solid #c0ccbe;font-family:inherit;font-size:14px;box-sizing:border-box}
+.hint{font-size:.8em;color:#7a7060}
+button.action-btn{width:100%;padding:13px;font-size:15px;background:#728c75;color:#FFFDF9;border:none;border-radius:10px;cursor:pointer;font-weight:bold;transition:.25s}
+button.action-btn:hover{background:#4a5c4d}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px;margin-top:16px}
+.fig{background:#FFFDF9;border:1px solid #e0dacf;border-radius:14px;padding:10px}
+.fig svg{width:100%;height:auto;display:block}
+.caption{font-size:.88em;color:#5c705e;font-style:italic;margin:8px 2px 0}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.9em;display:block;overflow-x:auto}
+th,td{border:1px solid #d2ded0;padding:7px 11px;text-align:left;vertical-align:top}
+.num td,.num th{text-align:right;white-space:nowrap}.num td:first-child,.num th:first-child{text-align:left}
+th{background:#dfe9dc;color:#4a5c4d}
+.ok{color:#3f7a4b;font-weight:bold}.no{color:#c8503c;font-weight:bold}
+.highlight{color:#e06651;font-weight:bold}
+.summary{margin-top:12px;font-size:.95em;background:#F8F5EE;padding:14px;border-radius:10px;border:1px solid #e6dfd3}
+.small{font-size:.88em;color:#5c705e}
+.warn{background:#fbeee9;border-left:4px solid #e06651;padding:8px 14px;border-radius:0 10px 10px 0;margin-top:10px;font-size:.92em}
+</style>
+</head>
+<body>
+<a href="index.html" class="nav-btn">← Back to Home</a>
+<h1>Homework 9: Correlation and Regression</h1>
+<div class="subtitle">Pearson's r, the two regression lines, r as a geometric mean, and independence versus uncorrelation</div>
+
+<div class="box" style="margin-top:0">
+<div class="controls-grid" style="margin-bottom:0"><div class="control-panel"><label>Random seed (all simulations of the page)</label><input type="number" id="seed" value="2026" onchange="runAll()"></div></div>
+</div>
+
+<h2>1. The concept of correlation</h2>
+<div class="report-section">
+<h3>Covariance and Pearson's correlation coefficient</h3>
+<p>For a pair of variables (X, Y) the <b>covariance</b> is Cov(X, Y) = E[(X − μ<sub>X</sub>)(Y − μ<sub>Y</sub>)]; for a sample (x<sub>i</sub>, y<sub>i</sub>), i = 1, …, n, with sums of squares and products <i>S<sub>xx</sub> = ∑(x<sub>i</sub> − x̄)²</i>, <i>S<sub>yy</sub> = ∑(y<sub>i</sub> − ȳ)²</i>, <i>S<sub>xy</sub> = ∑(x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ)</i>, the sample covariance is s<sub>xy</sub> = S<sub>xy</sub>/(n − 1). Its sign shows whether the two variables tend to move together (+) or in opposite directions (−), but its size depends on the units. Dividing by the standard deviations gives the dimensionless <b>Pearson correlation coefficient</b>:</p>
+<div class="math-block">r = <span class="frac"><span>s<sub>xy</sub></span><span>s<sub>x</sub> s<sub>y</sub></span></span> = <span class="frac"><span>S<sub>xy</sub></span><span>√(S<sub>xx</sub> S<sub>yy</sub>)</span></span> = <span class="frac"><span>1</span><span>n − 1</span></span> ∑ z<sub>x,i</sub> z<sub>y,i</sub>, &nbsp;&nbsp; z<sub>x,i</sub> = (x<sub>i</sub> − x̄)/s<sub>x</sub>, z<sub>y,i</sub> = (y<sub>i</sub> − ȳ)/s<sub>y</sub></div>
+<p>(for random variables, ρ = Cov(X, Y)/(σ<sub>X</sub>σ<sub>Y</sub>)). It is the average product of the standardized scores: it is positive when the points above average in x are also above average in y.</p>
+
+<h4>Properties, with proofs</h4>
+<div class="proof">
+<p><b>(P1) Symmetry:</b> r(x, y) = r(y, x), obvious from the formula.</p>
+<p><b>(P2) −1 ≤ r ≤ 1, with |r| = 1 iff the points lie exactly on a line.</b> Let u = (x<sub>i</sub> − x̄)<sub>i</sub> and v = (y<sub>i</sub> − ȳ)<sub>i</sub> be the centered vectors, so S<sub>xy</sub> = u · v, S<sub>xx</sub> = ‖u‖², S<sub>yy</sub> = ‖v‖² and r = u · v/(‖u‖‖v‖). The Cauchy–Schwarz inequality |u · v| ≤ ‖u‖‖v‖ (proof: 0 ≤ ‖u − tv‖² = ‖u‖² − 2t u·v + t²‖v‖² for all t, so the discriminant is ≤ 0) gives |r| ≤ 1, with equality iff u = tv, i.e. x<sub>i</sub> − x̄ = t(y<sub>i</sub> − ȳ) for all i: all the points lie on one straight line (increasing if r = 1, decreasing if r = −1).</p>
+<p><b>(P3) Geometric meaning:</b> r = cos θ, the cosine of the angle between the centered data vectors u and v: r = 0 means orthogonal vectors, |r| = 1 parallel ones.</p>
+<p><b>(P4) Invariance under change of units:</b> if x′ = αx + β and y′ = γy + δ with α, γ ≠ 0, then S<sub>x′y′</sub> = αγ S<sub>xy</sub>, S<sub>x′x′</sub> = α²S<sub>xx</sub>, S<sub>y′y′</sub> = γ²S<sub>yy</sub>, so r′ = (αγ/|αγ|) r = sign(αγ) r. Changing units (cm to m, °C to °F) does not change r (only a change of orientation flips its sign); this is not true of the covariance.</p>
+</div>
+
+<h4>What r measures, and what it does not</h4>
+<ul>
+<li><b>Only linear association.</b> r = 0 does not mean that there is no relation: for a symmetric X and Y = X², r = 0 although Y is a function of X (Section 4). Conversely, a high |r| does not guarantee that a straight line is the right description.</li>
+<li><b>Sensitivity to outliers and leverage points.</b> A single point can create or destroy a correlation. The four data sets of <i>Anscombe's quartet</i> (1973), below, have the same r = 0.816, the same means, variances and regression line, and four very different scatter plots.</li>
+<li><b>Other limits.</b> Restricting the range of x lowers |r|; aggregated data (averages of groups) overstate the correlation of the individuals; for monotone but non-linear relations a rank correlation (Spearman's) is preferable.</li>
+<li><b>Correlation is not causation.</b> A correlation can come from a common cause (confounding), from reverse causation, or from chance; no formula computed on two columns of numbers can tell.</li>
+</ul>
+</div>
+
+<div class="box">
+<h4 style="margin-top:0">Anscombe's quartet: same statistics, different data</h4>
+<div class="figrow" id="figAns"></div>
+<p class="caption" id="capAns"></p>
+<div id="tabAns"></div>
+</div>
+
+<h2>2. Regression and its relation with correlation</h2>
+<div class="report-section">
+<h3>Solving the least squares problem: a and b</h3>
+<p>The regression problem asks for the straight line ŷ = a + bx that best predicts y from x, in the sense of <b>least squares</b>: find (a, b) minimizing the sum of the squared vertical distances</p>
+<div class="math-block">S(a, b) = ∑<sub>i</sub> (y<sub>i</sub> − a − b x<sub>i</sub>)²</div>
+<div class="proof">
+<p><b>Solution by calculus.</b> Setting the partial derivatives to zero:</p>
+<div class="math-block">∂S/∂a = −2 ∑ (y<sub>i</sub> − a − b x<sub>i</sub>) = 0 &nbsp;⇒&nbsp; a = ȳ − b x̄ <br> ∂S/∂b = −2 ∑ x<sub>i</sub>(y<sub>i</sub> − a − b x<sub>i</sub>) = 0 &nbsp;⇒&nbsp; ∑x<sub>i</sub>y<sub>i</sub> = a ∑x<sub>i</sub> + b ∑x<sub>i</sub>²</div>
+<p>(the "normal equations"). The first says that the line passes through the centroid (x̄, ȳ). Substituting a = ȳ − b x̄ into the second and using ∑x<sub>i</sub>y<sub>i</sub> − n x̄ȳ = S<sub>xy</sub> and ∑x<sub>i</sub>² − n x̄² = S<sub>xx</sub>:</p>
+<div class="math-block">b = <span class="frac"><span>S<sub>xy</sub></span><span>S<sub>xx</sub></span></span> = <span class="frac"><span>s<sub>xy</sub></span><span>s<sub>x</sub>²</span></span> = r <span class="frac"><span>s<sub>y</sub></span><span>s<sub>x</sub></span></span>, &nbsp;&nbsp; a = ȳ − b x̄</div>
+<p><b>It is a minimum.</b> The Hessian of S is [[2n, 2∑x<sub>i</sub>], [2∑x<sub>i</sub>, 2∑x<sub>i</sub>²]], with determinant 4(n∑x<sub>i</sub>² − (∑x<sub>i</sub>)²) = 4nS<sub>xx</sub> &gt; 0 whenever the x<sub>i</sub> are not all equal, and positive diagonal: S is a strictly convex quadratic function, so the stationary point is the unique global minimum. <b>Another way to see it</b> (no derivatives): by adding and subtracting ȳ and x̄, S(a, b) = n(ȳ − a − b x̄)² + ∑((y<sub>i</sub> − ȳ) − b(x<sub>i</sub> − x̄))² = n(ȳ − a − b x̄)² + S<sub>yy</sub> − 2bS<sub>xy</sub> + b²S<sub>xx</sub>; the first term vanishes for a = ȳ − bx̄ and the second is a parabola in b with minimum at b = S<sub>xy</sub>/S<sub>xx</sub>. Geometrically, the vector of fitted values is the orthogonal projection of y on the plane generated by the constant vector 1 and x.</p>
+</div>
+<p><b>Link with the correlation.</b> The slope is the correlation rescaled by the units: b = r s<sub>y</sub>/s<sub>x</sub>; in standardized variables the regression line is ẑ<sub>y</sub> = r z<sub>x</sub>: a value that is z standard deviations above the mean in x is predicted to be only r·z standard deviations above the mean in y. Since |r| &lt; 1 in general this is the <i>regression toward the mean</i> that gave regression its name (Galton). At the minimum, SSE = S<sub>yy</sub>(1 − r²), hence the coefficient of determination <b>R² = 1 − SSE/S<sub>yy</sub> = r²</b>: the fraction of the variance of y explained by the line is the square of the correlation. The residuals sum to 0 and are orthogonal to x.</p>
+
+<h3>The two regression lines and r as a geometric mean</h3>
+<p>The problem is not symmetric: one can also predict x from y, minimizing the squared <i>horizontal</i> distances ∑(x<sub>i</sub> − a′ − b′y<sub>i</sub>)². By exchanging the roles of x and y in the solution above,</p>
+<div class="math-block">y on x: &nbsp; ŷ = ȳ + b<sub>yx</sub>(x − x̄), &nbsp; b<sub>yx</sub> = S<sub>xy</sub>/S<sub>xx</sub> = r s<sub>y</sub>/s<sub>x</sub> <br> x on y: &nbsp; x̂ = x̄ + b<sub>xy</sub>(y − ȳ), &nbsp; b<sub>xy</sub> = S<sub>xy</sub>/S<sub>yy</sub> = r s<sub>x</sub>/s<sub>y</sub> &nbsp; (a′ = x̄ − b<sub>xy</sub>ȳ)</div>
+<p>Both lines pass through the centroid, but they are different lines: drawn in the (x, y) plane the second one has slope 1/b<sub>xy</sub> = s<sub>y</sub>/(r s<sub>x</sub>), steeper than the first one in absolute value (since |r| ≤ 1).</p>
+<div class="proof">
+<p><b>Theorem.</b> <i>b<sub>yx</sub> · b<sub>xy</sub> = r²</i>, hence <b>r = sign(S<sub>xy</sub>) √(b<sub>yx</sub> b<sub>xy</sub>)</b>: the correlation coefficient is the geometric mean of the two regression coefficients, with the sign that they share.</p>
+<p><b>Proof.</b> b<sub>yx</sub> b<sub>xy</sub> = (S<sub>xy</sub>/S<sub>xx</sub>)(S<sub>xy</sub>/S<sub>yy</sub>) = S<sub>xy</sub>²/(S<sub>xx</sub>S<sub>yy</sub>) = r². Both coefficients have the sign of S<sub>xy</sub> (S<sub>xx</sub>, S<sub>yy</sub> &gt; 0), so their product is non-negative and the root has the sign of S<sub>xy</sub>, which is the sign of r. ∎</p>
+<p><b>Corollaries.</b> (1) |r| ≤ 1 is equivalent to b<sub>yx</sub> b<sub>xy</sub> ≤ 1. (2) The two lines coincide iff |r| = 1 (then the product is 1, the slope of the second line in the plane, 1/b<sub>xy</sub>, equals b<sub>yx</sub>, and SSE = 0). (3) If r = 0 both coefficients are 0: the line of y on x is horizontal (ŷ = ȳ), the line of x on y is vertical (x̂ = x̄), they are perpendicular and neither variable helps to predict the other linearly. (4) The slopes of the two lines in the plane are r k and k/r, with k = s<sub>y</sub>/s<sub>x</sub>: their geometric mean is k, the slope of the "SD line" through the centroid, which lies between the two. (5) The acute angle θ between the lines satisfies tan θ = ((1 − r²)/|r|) · s<sub>x</sub>s<sub>y</sub>/(s<sub>x</sub>² + s<sub>y</sub>²): tan θ = |(m<sub>2</sub> − m<sub>1</sub>)/(1 + m<sub>1</sub>m<sub>2</sub>)| with m<sub>1</sub> = rk, m<sub>2</sub> = k/r gives (k/|r|)(1 − r²)/(1 + k²) and k/(1 + k²) = s<sub>x</sub>s<sub>y</sub>/(s<sub>x</sub>² + s<sub>y</sub>²). The angle shrinks to 0 as |r| → 1 and tends to 90° as r → 0.</p>
+</div>
+</div>
+
+<div class="box">
+<h4 style="margin-top:0">Computation on a dataset: a, b, both lines, and the check of the theorem</h4>
+<p>Choose a built-in data set, generate a correlated sample or paste your own pairs; the page solves the problem in closed form, checks the result with a numerical minimization (gradient descent on the standardized data, which does not use the formulas), draws both regression lines and the surface of S(a, b), and verifies r = sign(S<sub>xy</sub>)√(b<sub>yx</sub>b<sub>xy</sub>).</p>
+<div class="controls-grid">
+<div class="control-panel"><label>Data set</label><select id="ds" onchange="runReg()">
+<option value="a1">Anscombe I</option><option value="a2">Anscombe II (curved)</option><option value="a3">Anscombe III (outlier)</option><option value="a4">Anscombe IV (leverage point)</option>
+<option value="gen" selected>Correlated sample (bivariate normal)</option><option value="curve">Dependent but uncorrelated (Y = X²)</option><option value="custom">Your own data (x, y pairs)</option></select></div>
+<div class="control-panel"><label>ρ for the bivariate normal sample (−1 to 1)</label><input type="number" id="rho" min="-1" max="1" step="0.05" value="0.6" onchange="runReg()"></div>
+<div class="control-panel"><label>Sample size n (5 to 1000)</label><input type="number" id="rn" min="5" max="1000" value="60" onchange="runReg()"></div>
+</div>
+<div class="control-panel" id="customBox" style="display:none;margin-bottom:14px"><label>Pairs "x, y", one per line (at least 3)</label><textarea id="customText" rows="5" placeholder="1.0, 2.3&#10;2.0, 3.9&#10;…" onchange="runReg()"></textarea></div>
+<button class="action-btn" onclick="runReg()">Compute the regression lines</button>
+<div class="figrow"><div class="fig" id="figLines"></div><div class="fig" id="figSurf"></div></div>
+<p class="caption" id="capReg"></p>
+<div id="regOut"></div>
+<div class="fig" style="margin-top:16px" id="figAngle"></div>
+<p class="caption" id="capAngle"></p>
+<h4>The same check on every data set of the page</h4>
+<div id="tabAll"></div>
+</div>
+
+<h2>3. Independence implies uncorrelation</h2>
+<div class="report-section">
+<h3>Statement and proof</h3>
+<p><b>Theorem.</b> If X and Y are independent random variables with finite expectation, then E[XY] = E[X]E[Y], hence Cov(X, Y) = 0; if in addition the variances are finite and positive, the correlation ρ(X, Y) = 0.</p>
+<div class="proof">
+<p><b>Proof, discrete case.</b> Independence means P(X = x, Y = y) = P(X = x)P(Y = y) for all x, y. Then
+E[XY] = ∑<sub>x</sub>∑<sub>y</sub> xy P(X = x, Y = y) = ∑<sub>x</sub>∑<sub>y</sub> xy P(X = x)P(Y = y) = (∑<sub>x</sub> x P(X = x))(∑<sub>y</sub> y P(Y = y)) = E[X]E[Y].
+The rearrangement of the double sum is allowed because ∑∑|xy|P(X = x)P(Y = y) = E|X|E|Y| &lt; ∞ (Fubini–Tonelli for sums).</p>
+<p><b>Continuous case.</b> The joint density factorizes, f(x, y) = f<sub>X</sub>(x)f<sub>Y</sub>(y), and ∬|xy|f<sub>X</sub>f<sub>Y</sub> dx dy = E|X|E|Y| &lt; ∞, so by Fubini's theorem E[XY] = ∫x f<sub>X</sub>(x) (∫y f<sub>Y</sub>(y) dy) dx = E[X]E[Y]. (In general, independence means that the law of (X, Y) is the product measure of the two marginals, and the same computation holds with Fubini's theorem on the product space.)</p>
+<p><b>Conclusion.</b> Cov(X, Y) = E[XY] − E[X]E[Y] = 0, and ρ = Cov(X, Y)/(σ<sub>X</sub>σ<sub>Y</sub>) = 0. In words, independence is a much stronger property than uncorrelation: it says that E[g(X)h(Y)] = E[g(X)]E[h(Y)] for all functions g, h (for which the expectations exist), while uncorrelation only checks the identity functions g(x) = x, h(y) = y. ∎</p>
+<p><b>In the regression setting.</b> For independent variables b<sub>yx</sub> = Cov(X, Y)/Var(X) = 0 and R² = 0: the best linear predictor of Y is the constant E[Y], which is also the best predictor in general, because E[Y | X] = E[Y].</p>
+</div>
+
+<h3>The converse is false</h3>
+<div class="proof">
+<p>Let X be symmetric about 0 with finite third moment (for example X ~ N(0, 1) or X uniform on {−1, 0, 1}) and Y = X². Then E[X] = 0 and E[X³] = 0, so Cov(X, Y) = E[X³] − E[X]E[X²] = 0 and ρ = 0, but Y is a function of X, so the two variables are as dependent as possible. In the discrete case: P(X = 0, Y = 0) = 1/3, whereas P(X = 0)P(Y = 0) = 1/3 · 1/3 = 1/9; P(X = 1, Y = 0) = 0 although P(X = 1)P(Y = 0) = 1/9. The correlation coefficient only detects linear dependence (Section 1). <b>One important exception:</b> if (X, Y) is jointly normal, uncorrelated is equivalent to independent, because for ρ = 0 the bivariate normal density factorizes as f<sub>X</sub>(x)f<sub>Y</sub>(y). (Two normal <em>marginals</em> are not enough: the joint law must be normal.)</p>
+</div>
+</div>
+
+<div class="box">
+<h4 style="margin-top:0">Simulation: independent, and dependent but uncorrelated</h4>
+<p>Case A: X ~ Exp(1) and Y ~ U(0, 1) independent. Case B: X ~ N(0, 1) and Y = X². In both cases the sample correlation coefficient of many samples of size n is centered at 0 (for independent normal-like data its standard deviation is about 1/√n), but in case B the relation is deterministic: the correlation of Y with X² is exactly 1, and a parabola fits perfectly.</p>
+<div class="controls-grid"><div class="control-panel"><label>Sample size n (10 to 1000)</label><input type="number" id="in" min="10" max="1000" value="50" onchange="runIndep()"></div></div>
+<button class="action-btn" onclick="runIndep()">Run the simulation</button>
+<div class="figrow"><div class="fig" id="figA"></div><div class="fig" id="figB"></div></div>
+<div class="figrow"><div class="fig" id="figRA"></div><div class="fig" id="figRB"></div></div>
+<p class="caption" id="capInd"></p>
+<div id="tabInd"></div>
+</div>
+
+<div class="report-section">
+<h3>Conclusions</h3>
+<p><b>Correlation</b> r is the cosine of the angle between the centered data vectors: a unit-free measure of <i>linear</i> association in [−1, 1]. <b>Regression</b> turns it into prediction: the least squares line has slope b = r s<sub>y</sub>/s<sub>x</sub> and passes through the centroid, and r² is the share of variance explained. There are <b>two</b> regression lines, which only coincide for |r| = 1; the slope coefficients satisfy b<sub>yx</sub>b<sub>xy</sub> = r², so that r is their geometric mean (with the common sign), which the table above verifies on every data set to the machine precision. Independence implies uncorrelation (E[XY] = E[X]E[Y]), but uncorrelated variables can be strongly dependent (Y = X²), so r = 0 only says that a straight line is of no use. The next step, when the relation is curved (Anscombe II, Y = X²), is to fit a parabola, which is done in <a href="hw9.html">Homework 9</a>.</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+let rand=Math.random;
+const getSeed=()=>{let s=parseInt($('seed').value);if(!isFinite(s)){s=2026;$('seed').value=s;}return s;};
+const g=(v,d=4)=>{if(v===null||v===undefined||Number.isNaN(v))return '-';if(!isFinite(v))return v>0?'∞':'−∞';const a=Math.abs(v);if(a!==0&&(a>=1e6||a<1e-3))return v.toExponential(d-1);return String(+v.toPrecision(d));};
+const clampN=(id,lo,hi,d)=>{let v=parseFloat($(id).value);if(!isFinite(v))v=d;v=Math.min(hi,Math.max(lo,v));$(id).value=v;return v;};
+function randn(){let u=0;while(u===0)u=rand();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rand());}
+const mean=a=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i];return s/a.length;};
+const sdOf=a=>{const m=mean(a);let s=0;for(let i=0;i<a.length;i++)s+=(a[i]-m)**2;return Math.sqrt(s/(a.length-1));};
+
+// ---------- charts ----------
+const COL={ink:'#3d4a3e',grid:'#e6dfd3',sage:'#728c75',light:'#a3b899',ocra:'#e8b86b',red:'#e06651',violet:'#8f729e',blue:'#5b86a8',muted:'#7a7060'};
+const TX=(x,y,s,o={})=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-family="Georgia,serif" font-size="${o.size||12}" fill="${o.fill||COL.muted}" text-anchor="${o.anchor||'middle'}"${o.bold?' font-weight="bold"':''}${o.rot?` transform="rotate(${o.rot} ${x} ${y})"`:''}>${esc(s)}</text>`;
+function niceTicks(lo,hi,n){const span=hi-lo,raw=span/n,e=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/e,st=(f<=1?1:f<=2?2:f<=5?5:10)*e,out=[];for(let v=Math.ceil(lo/st-1e-9)*st;v<=hi+1e-9*st;v+=st)out.push(+v.toPrecision(12));return out;}
+function legend(items,x,y,w){let s='',cx=x,cy=y;items.forEach(it=>{const wd=17+it.name.length*5.6+14;if(w&&cx+wd>w){cx=x;cy+=15;}
+  if(it.line)s+=`<line x1="${cx}" x2="${cx+14}" y1="${cy-3.5}" y2="${cy-3.5}" stroke="${it.color}" stroke-width="2"${it.dash?' stroke-dasharray="4 3"':''}/>`;
+  else if(it.box)s+=`<rect x="${cx}" y="${cy-9}" width="10" height="10" fill="${it.color}" opacity=".75"/>`;
+  else s+=`<circle cx="${cx+5}" cy="${cy-3.5}" r="3.2" fill="${it.color}"/>`;
+  s+=TX(cx+17,cy,it.name,{anchor:'start'});cx+=wd;});return s;}
+let uid=0;
+function chart(o,fn){
+  const w=o.w||460,h=o.h||320,l=o.l||56,r=14,nl=o.legend&&o.legend.length?Math.max(1,Math.ceil(o.legend.reduce((a,it)=>a+17+it.name.length*5.6+14,0)/(w-l-r))):0,t=30+nl*15,b=o.xl?48:32,pw=w-l-r,ph=h-t-b,id='cp'+(++uid);
+  const X=x=>l+(x-o.xmin)/(o.xmax-o.xmin)*pw,Y=y=>t+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  const xt=o.xticks||niceTicks(o.xmin,o.xmax,6),yt=o.yticks||niceTicks(o.ymin,o.ymax,5),xf=o.xfmt||(v=>g(v,3)),yf=o.yfmt||(v=>g(v,3));
+  let s=TX(w/2,16,o.title,{size:13.5,fill:COL.ink,bold:true});
+  if(nl)s+=legend(o.legend,l,36,w-r);
+  yt.forEach(v=>{const y=Y(v);if(y>=t-1&&y<=t+ph+1)s+=`<line x1="${l}" x2="${w-r}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${COL.grid}"/>`+TX(l-6,y+3.5,yf(v),{anchor:'end'});});
+  xt.forEach(v=>{const x=X(v);if(x>=l-1&&x<=w-r+1)s+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${t}" y2="${t+ph}" stroke="${COL.grid}"/>`+TX(x,t+ph+15,xf(v));});
+  s+=`<rect x="${l}" y="${t}" width="${pw}" height="${ph}" fill="none" stroke="${COL.muted}"/><clipPath id="${id}"><rect x="${l}" y="${t}" width="${pw}" height="${ph}"/></clipPath><g clip-path="url(#${id})">${fn(X,Y)}</g>`;
+  if(o.xl)s+=TX(l+pw/2,h-6,o.xl);if(o.yl)s+=TX(13,t+ph/2,o.yl,{rot:-90});
+  return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(o.title)}">${s}</svg>`;
+}
+const poly=(pts,X,Y,col,wd,extra='')=>`<polyline fill="none" stroke="${col}" stroke-width="${wd}" ${extra} points="${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`;
+const dots=(pts,X,Y,col,r=3.4)=>pts.map(p=>`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="${r}" fill="${col}" stroke="#FFFDF9" stroke-width="1"/>`).join('');
+const bars=(bs,X,Y,fill=COL.light,stroke=COL.sage)=>bs.map(b=>`<rect x="${X(b[0]).toFixed(1)}" y="${Y(b[2]).toFixed(1)}" width="${Math.max(0,X(b[1])-X(b[0])-.6).toFixed(1)}" height="${Math.max(0,Y(0)-Y(b[2])).toFixed(1)}" fill="${fill}" fill-opacity=".8" stroke="${stroke}" stroke-width=".6"/>`).join('');
+function histBins(arr,lo,hi,nb){const w=(hi-lo)/nb,c=new Array(nb).fill(0);for(const v of arr){if(v>=lo&&v<hi)c[Math.floor((v-lo)/w)]++;}return c.map((k,i)=>[lo+i*w,lo+(i+1)*w,k/(arr.length*w)]);}
+
+// ---------- core statistics ----------
+function stats(x,y){
+  const n=x.length,xb=mean(x),yb=mean(y);let Sxx=0,Syy=0,Sxy=0;for(let i=0;i<n;i++){const a=x[i]-xb,b=y[i]-yb;Sxx+=a*a;Syy+=b*b;Sxy+=a*b;}
+  if(!(Sxx>0)||!(Syy>0))return{error:'Both variables must be non-constant.'};
+  const r=Sxy/Math.sqrt(Sxx*Syy),byx=Sxy/Sxx,bxy=Sxy/Syy,ayx=yb-byx*xb,axy=xb-bxy*yb,prod=byx*bxy;
+  return{n,xb,yb,Sxx,Syy,Sxy,sx:Math.sqrt(Sxx/(n-1)),sy:Math.sqrt(Syy/(n-1)),sxy:Sxy/(n-1),r,byx,bxy,ayx,axy,prod,rGeo:Math.sign(Sxy)*Math.sqrt(prod),sseYX:Syy*(1-r*r),sseXY:Sxx*(1-r*r)};
+}
+function gradDescent(x,y,st){ // minimizes the SSE on standardized data, without using the closed form
+  const n=x.length,zx=x.map(v=>(v-st.xb)/st.sx),zy=y.map(v=>(v-st.yb)/st.sy);let al=0,be=0,it=0;
+  for(;it<20000;it++){let ga=0,gb=0;for(let i=0;i<n;i++){const e=zy[i]-al-be*zx[i];ga+=-2*e/n;gb+=-2*e*zx[i]/n;}
+    if(Math.hypot(ga,gb)<1e-13)break;al-=.2*ga;be-=.2*gb;}
+  const b=be*st.sy/st.sx,a=st.yb+st.sy*al-b*st.xb;return{a,b,it};
+}
+const ANS={x1:[10,8,13,9,11,14,6,4,12,7,5],y1:[8.04,6.95,7.58,8.81,8.33,9.96,7.24,4.26,10.84,4.82,5.68],y2:[9.14,8.14,8.74,8.77,9.26,8.10,6.13,3.10,9.13,7.26,4.74],y3:[7.46,6.77,12.74,7.11,7.81,8.84,6.08,5.39,8.15,6.42,5.73],x4:[8,8,8,8,8,8,8,19,8,8,8],y4:[6.58,5.76,7.71,8.84,8.47,7.04,5.25,12.50,5.56,7.91,6.89]};
+const ANSLIST=[['Anscombe I',ANS.x1,ANS.y1],['Anscombe II',ANS.x1,ANS.y2],['Anscombe III',ANS.x1,ANS.y3],['Anscombe IV',ANS.x4,ANS.y4]];
+function genBinorm(n,rho,rng){rand=rng;const x=[],y=[];for(let i=0;i<n;i++){const z1=randn(),z2=randn();x.push(50+10*z1);y.push(100+20*(rho*z1+Math.sqrt(Math.max(0,1-rho*rho))*z2));}return{x,y};}
+function genCurve(n,rng){rand=rng;const x=[],y=[];for(let i=0;i<n;i++){const xi=-3+6*i/(n-1);x.push(xi);y.push(xi*xi+.3*randn());}return{x,y};}
+
+// ---------- Anscombe quartet ----------
+function runAns(){
+  const rows=ANSLIST.map(([nm,x,y])=>({nm,x,y,st:stats(x,y)}));
+  $('figAns').innerHTML=rows.map(R=>{const st=R.st,xmn=2,xmx=20,ymn=2,ymx=14;return `<div class="fig">`+chart({w:360,h:290,l:46,title:`${R.nm}: r = ${st.r.toFixed(3)}`,xmin:xmn,xmax:xmx,ymin:ymn,ymax:ymx,xl:'x',yl:'y',legend:[]},
+    (X,Y)=>poly([[xmn,st.ayx+st.byx*xmn],[xmx,st.ayx+st.byx*xmx]],X,Y,COL.red,2)+dots(R.x.map((v,i)=>[v,R.y[i]]),X,Y,COL.sage,3.6))+`</div>`;}).join('');
+  $('capAns').innerHTML=`Figure 1. Anscombe's quartet (Anscombe, 1973), with the common regression line ŷ = ${rows[0].st.ayx.toFixed(2)} + ${rows[0].st.byx.toFixed(3)}x. The correlation (and everything that depends only on the means, variances and covariance) is the same, but only the first plot is "well described" by a line: the second is curved, the third has an outlier that alone changes the slope, and in the fourth a single leverage point creates the whole correlation (without it x is constant).`;
+  $('tabAns').innerHTML=`<table class="num"><tr><th>Data set</th><th>x̄</th><th>ȳ</th><th>s²<sub>x</sub></th><th>s²<sub>y</sub></th><th>r</th><th>a</th><th>b</th><th>R² = r²</th></tr>`+rows.map(R=>{const s=R.st;return`<tr><td>${R.nm}</td><td>${s.xb.toFixed(3)}</td><td>${s.yb.toFixed(3)}</td><td>${(s.sx**2).toFixed(3)}</td><td>${(s.sy**2).toFixed(3)}</td><td>${s.r.toFixed(4)}</td><td>${s.ayx.toFixed(3)}</td><td>${s.byx.toFixed(4)}</td><td>${(s.r**2).toFixed(4)}</td></tr>`;}).join('')+'</table>';
+}
+
+// ---------- regression on the selected dataset ----------
+function getData(){
+  const k=$('ds').value;$('customBox').style.display=k==='custom'?'block':'none';
+  const n=Math.round(clampN('rn',5,1000,60)),rho=clampN('rho',-1,1,.6);
+  if(k==='a1')return{name:'Anscombe I',x:ANS.x1,y:ANS.y1};if(k==='a2')return{name:'Anscombe II',x:ANS.x1,y:ANS.y2};if(k==='a3')return{name:'Anscombe III',x:ANS.x1,y:ANS.y3};if(k==='a4')return{name:'Anscombe IV',x:ANS.x4,y:ANS.y4};
+  if(k==='gen'){const d=genBinorm(n,rho,mulberry32(getSeed()+1));return{name:`bivariate normal sample (ρ = ${rho}, n = ${n})`,...d};}
+  if(k==='curve'){const d=genCurve(n,mulberry32(getSeed()+2));return{name:`Y = X² + noise on a symmetric grid (n = ${n})`,...d};}
+  const rows=$('customText').value.split(/\r?\n/).map(l=>l.split(/[,;\t ]+/).map(Number).filter(v=>isFinite(v))).filter(r=>r.length>=2);
+  return{name:'your data',x:rows.map(r=>r[0]),y:rows.map(r=>r[1])};
+}
+function runReg(){
+  const D=getData();if(D.x.length<3){$('regOut').innerHTML='<p class="warn">At least 3 numeric pairs are needed.</p>';return;}
+  const st=stats(D.x,D.y);if(st.error){$('regOut').innerHTML=`<p class="warn">${st.error}</p>`;return;}
+  const gd=gradDescent(D.x,D.y,st),n=st.n,xmn=Math.min(...D.x),xmx=Math.max(...D.x),ymn=Math.min(...D.y),ymx=Math.max(...D.y),px=.08*(xmx-xmn||1),py=.1*(ymx-ymn||1);
+  const x0=xmn-px,x1=xmx+px,grid=Array.from({length:121},(_,i)=>x0+(x1-x0)*i/120),sgn=st.r>=0?1:-1,k=st.sy/st.sx;
+  const lineYX=v=>st.yb+st.byx*(v-st.xb),lineXY=v=>st.bxy===0?null:st.yb+(v-st.xb)/st.bxy,lineSD=v=>st.yb+sgn*k*(v-st.xb);
+  $('figLines').innerHTML=chart({w:520,h:360,l:60,title:`Both regression lines: ${D.name}`,xmin:x0,xmax:x1,ymin:ymn-py,ymax:ymx+py,xl:'x',yl:'y',legend:[{name:'data',color:COL.muted},{name:'y on x',color:COL.red,line:true},{name:'x on y',color:COL.blue,line:true},{name:'SD line',color:COL.sage,line:true,dash:true},{name:'centroid',color:COL.ink}]},
+    (X,Y)=>(n<=60?D.x.map((v,i)=>`<line x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${Y(D.y[i]).toFixed(1)}" y2="${Y(lineYX(v)).toFixed(1)}" stroke="${COL.red}" stroke-width=".8" opacity=".45"/>`).join(''):'')+
+      dots(D.x.map((v,i)=>[v,D.y[i]]),X,Y,COL.muted,3)+poly(grid.map(v=>[v,lineSD(v)]),X,Y,COL.sage,1.6,'stroke-dasharray="6 4"')+poly(grid.map(v=>[v,lineYX(v)]),X,Y,COL.red,2.4)+
+      (st.bxy===0?`<line x1="${X(st.xb).toFixed(1)}" x2="${X(st.xb).toFixed(1)}" y1="0" y2="2000" stroke="${COL.blue}" stroke-width="2.4"/>`:poly(grid.map(v=>[v,lineXY(v)]),X,Y,COL.blue,2.4))+dots([[st.xb,st.yb]],X,Y,COL.ink,5));
+  // surface of S(a,b)
+  const sig2=st.sseYX/Math.max(1,n-2),seb=Math.sqrt(sig2/st.Sxx)||.1*Math.abs(st.byx)+.05,sea=Math.sqrt(sig2*(1/n+st.xb*st.xb/st.Sxx))||.1*Math.abs(st.ayx)+.05,G=34,amin=st.ayx-3.2*sea,amax=st.ayx+3.2*sea,bmin=st.byx-3.2*seb,bmax=st.byx+3.2*seb;
+  const sse=(a,b)=>{let s=0;for(let i=0;i<n;i++){const e=D.y[i]-a-b*D.x[i];s+=e*e;}return s;};
+  const cells=[];let mx=0;for(let i=0;i<G;i++)for(let j=0;j<G;j++){const a=amin+(amax-amin)*(i+.5)/G,b=bmin+(bmax-bmin)*(j+.5)/G,v=sse(a,b)-st.sseYX;cells.push([a,b,v]);mx=Math.max(mx,v);}
+  $('figSurf').innerHTML=chart({w:520,h:360,l:60,title:'Surface S(a, b) − S_min around the minimum',xmin:amin,xmax:amax,ymin:bmin,ymax:bmax,xl:'a (intercept)',yl:'b (slope)',legend:[{name:'closed form',color:COL.red},{name:'gradient descent',color:COL.ink}]},
+    (X,Y)=>cells.map(c=>{const t=Math.sqrt(c[2]/mx),sh=[Math.round(255-(255-114)*(1-t)*.0-t*0),0,0];const col=`rgb(${Math.round(114+(250-114)*t)},${Math.round(140+(246-140)*t)},${Math.round(117+(240-117)*t)})`;
+      return `<rect x="${X(c[0]-(amax-amin)/G/2).toFixed(1)}" y="${Y(c[1]+(bmax-bmin)/G/2).toFixed(1)}" width="${(X(amin+(amax-amin)/G)-X(amin)+.6).toFixed(1)}" height="${(Y(bmin)-Y(bmin+(bmax-bmin)/G)+.6).toFixed(1)}" fill="${col}"/>`;}).join('')+
+      dots([[st.ayx,st.byx]],X,Y,COL.red,6)+dots([[gd.a,gd.b]],X,Y,COL.ink,3));
+  const dev=Math.abs(st.r-st.rGeo);
+  $('regOut').innerHTML=`<table class="num"><tr><th>Quantity (${esc(D.name)}, n = ${n})</th><th>Value</th></tr>
+  <tr><td>means (x̄, ȳ); standard deviations (s<sub>x</sub>, s<sub>y</sub>)</td><td>(${g(st.xb,5)}, ${g(st.yb,5)}); (${g(st.sx,5)}, ${g(st.sy,5)})</td></tr>
+  <tr><td>S<sub>xx</sub>, S<sub>yy</sub>, S<sub>xy</sub>; covariance s<sub>xy</sub></td><td>${g(st.Sxx,5)}, ${g(st.Syy,5)}, ${g(st.Sxy,5)}; ${g(st.sxy,5)}</td></tr>
+  <tr><td><b>Correlation r</b>; r²</td><td><b>${st.r.toFixed(6)}</b>; ${(st.r**2).toFixed(6)}</td></tr>
+  <tr><td><b>y on x:</b> b<sub>yx</sub> = S<sub>xy</sub>/S<sub>xx</sub> (= r s<sub>y</sub>/s<sub>x</sub> = ${g(st.r*st.sy/st.sx,6)}), a = ȳ − b x̄</td><td>b = <b>${g(st.byx,6)}</b>, a = <b>${g(st.ayx,6)}</b>; SSE = ${g(st.sseYX,5)} (= S<sub>yy</sub>(1 − r²))</td></tr>
+  <tr><td><b>x on y:</b> b<sub>xy</sub> = S<sub>xy</sub>/S<sub>yy</sub>, a′ = x̄ − b′ȳ; same line drawn in the (x, y) plane</td><td>b′ = <b>${g(st.bxy,6)}</b>, a′ = <b>${g(st.axy,6)}</b>; slope in the plane ${st.bxy===0?'∞ (vertical)':g(1/st.bxy,6)}</td></tr>
+  <tr><td>numerical check (gradient descent on standardized data, ${gd.it} iterations)</td><td>a = ${g(gd.a,6)}, b = ${g(gd.b,6)}; |Δa| = ${Math.abs(gd.a-st.ayx).toExponential(1)}, |Δb| = ${Math.abs(gd.b-st.byx).toExponential(1)}</td></tr>
+  <tr><td><b>b<sub>yx</sub> · b<sub>xy</sub></b> and r²</td><td>${g(st.prod,8)} and ${g(st.r**2,8)}</td></tr>
+  <tr><td><b>sign(S<sub>xy</sub>) √(b<sub>yx</sub> b<sub>xy</sub>)</b> (geometric mean) and r</td><td>${g(st.rGeo,8)} and ${g(st.r,8)}: difference ${dev.toExponential(1)} ${dev<1e-12?'<span class="ok">✔ equal up to rounding</span>':'<span class="no">✘</span>'}</td></tr></table>`;
+  const ang=Math.atan(((1-st.r**2)/Math.abs(st.r))*st.sx*st.sy/(st.sx**2+st.sy**2))*180/Math.PI;
+  $('capReg').innerHTML=`Figure 2. Left: the line of y on x (red, minimizes the squared vertical distances, shown for n ≤ 60), the line of x on y (blue, minimizes the horizontal ones) and the SD line through the centroid with slope ± s<sub>y</sub>/s<sub>x</sub> (green, the geometric mean of the two slopes in the plane). Right: S(a, b) − S<sub>min</sub> on a grid (green = low): it is a paraboloid with a unique minimum at the closed-form solution (red dot), reached also by the numerical descent (black dot); the elongated shape reflects that a and b are correlated when x̄ ≠ 0. ${Math.abs(st.r)<1e-9?'Here r ≈ 0: the line of y on x is horizontal and the line of x on y is vertical.':'The acute angle between the two regression lines is '+ang.toFixed(1)+'°.'}`;
+  // angle vs r
+  const rr=Array.from({length:99},(_,i)=>.01+.0099*i+.0);const r0=rr.map((v,i)=>.01+i*.01);
+  const thf=(r,kk)=>Math.atan(((1-r*r)/Math.abs(r))*kk/(1+kk*kk))*180/Math.PI;
+  $('figAngle').innerHTML=chart({w:760,h:300,l:62,title:'Angle between the two regression lines against |r|',xmin:0,xmax:1,ymin:0,ymax:92,xl:'|r|',yl:'angle (degrees)',legend:[{name:'s_x = s_y',color:COL.sage,line:true},{name:`this data set (s_y/s_x = ${g(k,3)})`,color:COL.violet,line:true,dash:true},{name:'current r',color:COL.red}]},
+    (X,Y)=>poly(r0.map(v=>[v,thf(v,1)]),X,Y,COL.sage,2)+poly(r0.map(v=>[v,thf(v,k)]),X,Y,COL.violet,1.8,'stroke-dasharray="6 4"')+dots([[Math.max(.01,Math.abs(st.r)),Math.abs(st.r)<.01?90:ang]],X,Y,COL.red,5));
+  $('capAngle').innerHTML=`Figure 3. The lines coincide (angle 0) when |r| = 1 and become perpendicular as r → 0; for a given |r| the angle is largest when s<sub>x</sub> = s<sub>y</sub> (tan θ = (1 − r²)/(2|r|)).`;
+  allTable();
+}
+function allTable(){
+  const sets=[...ANSLIST.map(([nm,x,y])=>[nm,x,y])],g1=genBinorm(80,.8,mulberry32(getSeed()+11)),g2=genBinorm(80,-.5,mulberry32(getSeed()+12)),g3=genBinorm(80,0,mulberry32(getSeed()+13)),c=genCurve(80,mulberry32(getSeed()+14));
+  sets.push(['Normal sample ρ = 0.8',g1.x,g1.y],['Normal sample ρ = −0.5',g2.x,g2.y],['Normal sample ρ = 0',g3.x,g3.y],['Y = X² + noise',c.x,c.y]);
+  let ok=0,tb='<table class="num"><tr><th>Data set</th><th>r</th><th>b<sub>yx</sub></th><th>b<sub>xy</sub></th><th>b<sub>yx</sub>·b<sub>xy</sub></th><th>r²</th><th>sign·√(b<sub>yx</sub>b<sub>xy</sub>)</th><th>|difference with r|</th></tr>';
+  sets.forEach(([nm,x,y])=>{const s=stats(x,y),d=Math.abs(s.r-s.rGeo);if(d<1e-12)ok++;tb+=`<tr><td>${nm}</td><td>${s.r.toFixed(6)}</td><td>${s.byx.toFixed(6)}</td><td>${s.bxy.toFixed(6)}</td><td>${s.prod.toFixed(6)}</td><td>${(s.r**2).toFixed(6)}</td><td>${s.rGeo.toFixed(6)}</td><td>${d.toExponential(1)}</td></tr>`;});
+  $('tabAll').innerHTML=tb+`</table><p class="small">${ok} of ${sets.length} data sets satisfy r = sign(S<sub>xy</sub>)√(b<sub>yx</sub>b<sub>xy</sub>) to better than 10<sup>−12</sup> (the difference is rounding error). Note the last row: r ≈ 0 although Y is almost a function of X.</p>`;
+}
+
+// ---------- independence vs uncorrelation ----------
+function runIndep(){
+  const n=Math.round(clampN('in',10,1000,50)),M=3000,rA=[],rB=[];
+  rand=mulberry32(getSeed()+20);
+  const corr=(x,y)=>{const s=stats(x,y);return s.error?0:s.r;};
+  for(let m=0;m<M;m++){const xa=[],ya=[],xb=[],yb=[];for(let i=0;i<n;i++){xa.push(-Math.log(1-rand()));ya.push(rand());const z=randn();xb.push(z);yb.push(z*z);}rA.push(corr(xa,ya));rB.push(corr(xb,yb));}
+  const nd=300,ax=[],ay=[],bx=[],by=[];for(let i=0;i<nd;i++){ax.push(-Math.log(1-rand()));ay.push(rand());const z=randn();bx.push(z);by.push(z*z);}
+  $('figA').innerHTML=chart({title:'Case A: X ~ Exp(1), Y ~ U(0,1), independent',xmin:0,xmax:Math.max(...ax)*1.05,ymin:0,ymax:1.02,xl:'X',yl:'Y',legend:[]},(X,Y)=>dots(ax.map((v,i)=>[v,ay[i]]),X,Y,COL.sage,2.6));
+  $('figB').innerHTML=chart({title:'Case B: X ~ N(0,1), Y = X² (dependent)',xmin:-3.3,xmax:3.3,ymin:0,ymax:Math.max(...by)*1.05,xl:'X',yl:'Y',legend:[]},(X,Y)=>dots(bx.map((v,i)=>[v,by[i]]),X,Y,COL.red,2.6));
+  const hist=(arr,ttl,col)=>{const hb=histBins(arr,-1,1,40),s=1/Math.sqrt(n),dm=Math.max(...hb.map(b=>b[2]),1/(s*Math.sqrt(2*Math.PI)));
+    return chart({title:ttl,xmin:-1,xmax:1,ymin:0,ymax:dm*1.1,xl:'sample correlation r',yl:'density',legend:[{name:`${M} samples of size ${n}`,color:col,box:true},{name:'N(0, 1/n)',color:COL.ink,line:true,dash:true}]},
+      (X,Y)=>bars(hb,X,Y,col,COL.muted)+poly(Array.from({length:201},(_,i)=>{const v=-1+2*i/200;return[v,Math.exp(-v*v/(2*s*s))/(s*Math.sqrt(2*Math.PI))];}),X,Y,COL.ink,1.6,'stroke-dasharray="5 4"'));};
+  $('figRA').innerHTML=hist(rA,'Case A: distribution of r',COL.light);$('figRB').innerHTML=hist(rB,'Case B: distribution of r',COL.light);
+  const mA=mean(rA),mB=mean(rB),sA=sdOf(rA),sB=sdOf(rB),fr=(arr)=>arr.filter(v=>Math.abs(v)>1.96/Math.sqrt(n)).length/M;
+  const dA=stats(ax.map(v=>v*v),ay).r,dB=stats(bx.map(v=>v*v),by).r;
+  $('tabInd').innerHTML=`<table class="num"><tr><th></th><th>mean of r</th><th>sd of r</th><th>1/√n</th><th>P(|r| &gt; 1.96/√n)</th><th>correlation of Y with X² (one sample of 300)</th></tr>
+  <tr><td>A: independent</td><td>${g(mA,3)}</td><td>${g(sA,3)}</td><td>${g(1/Math.sqrt(n),3)}</td><td>${(100*fr(rA)).toFixed(1)}%</td><td>${g(dA,3)}</td></tr>
+  <tr><td>B: Y = X² (dependent)</td><td>${g(mB,3)}</td><td>${g(sB,3)}</td><td>${g(1/Math.sqrt(n),3)}</td><td>${(100*fr(rB)).toFixed(1)}%</td><td>${g(dB,3)}</td></tr></table>`;
+  $('capInd').innerHTML=`Figure 4 (n = ${n}, ${M} samples per case, seed ${getSeed()}). In both cases the average sample correlation is 0 (the population correlation is 0), as the theorem predicts for A and as E[X³] = 0 gives for B; but in B the points lie on a parabola and the correlation of Y with X² is ${g(dB,3)}: a correlation of 0 does not mean independence. For case A the spread of r follows the normal approximation N(0, 1/n); for case B it is different (the sampling distribution of r depends on the joint law, not only on ρ).`;
+}
+
+function runAll(){runAns();runReg();runIndep();}
+runAll();
+</script>
+</body>
+</html>

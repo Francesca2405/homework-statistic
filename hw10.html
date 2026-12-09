@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homework 10 - Poisson Processes, Polynomial Regression & Inequalities</title>
+<style>
+body{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif;line-height:1.65;color:#3d4a3e;max-width:1150px;margin:0 auto;padding:40px 30px;background:#FAF6F0}
+.nav-btn{text-decoration:none;color:#4a5c4d;font-weight:bold;border:2px solid #a3b899;padding:8px 18px;border-radius:12px;background:#FFFDF9;display:inline-block;margin-bottom:20px}
+.nav-btn:hover{background:#728c75;color:#FFFDF9;border-color:#728c75}
+a{color:#4a5c4d}
+h1{text-align:center;color:#4a5c4d;margin-bottom:5px;font-weight:normal}
+.subtitle{text-align:center;color:#728c75;font-style:italic;margin-bottom:40px}
+h2{color:#4a5c4d;border-bottom:2px solid #dcd4c4;padding-bottom:6px;margin-top:55px;font-weight:normal}
+h4{color:#5c705e;margin-bottom:6px;margin-top:22px;font-size:1.08em}
+.report-section{background:#EDF3EC;padding:28px 32px;border-radius:16px;border:1px solid #d2ded0;margin-top:25px}
+.report-section h3{color:#4a5c4d;margin-top:0;border-bottom:1px solid #c0ccbe;padding-bottom:8px}
+.report-section p,.report-section li{text-align:justify}
+.proof{background:#FFFDF9;border-left:4px solid #a3b899;padding:6px 18px;border-radius:0 12px 12px 0;margin:12px 0}
+.proof p,.proof li{text-align:justify}
+.math-block{background:#FFFDF9;padding:12px 16px;border:1px dashed #c0ccbe;border-radius:12px;text-align:center;font-style:italic;font-size:1.06em;margin:12px 0;color:#3d4a3e;overflow-x:auto}
+.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 3px}
+.frac>span{display:block;padding:0 4px;line-height:1.35}
+.frac>span:first-child{border-bottom:1px solid #4a5c4d}
+.box{background:#FFFDF9;padding:24px;border:1px solid #e0dacf;border-radius:16px;margin-top:25px;box-shadow:0 6px 15px rgba(114,140,117,.04)}
+.controls-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.control-panel{background:#F8F5EE;padding:14px;border-radius:12px;border:1px solid #e6dfd3}
+.control-panel label{display:block;font-weight:bold;font-size:.88em;color:#5c705e;margin-bottom:6px}
+.control-panel select,.control-panel input,.control-panel textarea{width:100%;padding:8px;border-radius:6px;border:1px solid #c0ccbe;font-family:inherit;font-size:14px;box-sizing:border-box}
+.hint{font-size:.8em;color:#7a7060}
+button.action-btn{width:100%;padding:13px;font-size:15px;background:#728c75;color:#FFFDF9;border:none;border-radius:10px;cursor:pointer;font-weight:bold;transition:.25s}
+button.action-btn:hover{background:#4a5c4d}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px;margin-top:16px}
+.fig{background:#FFFDF9;border:1px solid #e0dacf;border-radius:14px;padding:10px}
+.fig svg{width:100%;height:auto;display:block}
+.caption{font-size:.88em;color:#5c705e;font-style:italic;margin:8px 2px 0}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.9em;display:block;overflow-x:auto}
+th,td{border:1px solid #d2ded0;padding:7px 11px;text-align:left;vertical-align:top}
+.num td,.num th{text-align:right;white-space:nowrap}.num td:first-child,.num th:first-child{text-align:left}
+th{background:#dfe9dc;color:#4a5c4d}
+.ok{color:#3f7a4b;font-weight:bold}.no{color:#c8503c;font-weight:bold}
+.highlight{color:#e06651;font-weight:bold}
+.summary{margin-top:12px;font-size:.95em;background:#F8F5EE;padding:14px;border-radius:10px;border:1px solid #e6dfd3}
+.small{font-size:.88em;color:#5c705e}
+.warn{background:#fbeee9;border-left:4px solid #e06651;padding:8px 14px;border-radius:0 10px 10px 0;margin-top:10px;font-size:.92em}
+</style>
+</head>
+<body>
+<a href="index.html" class="nav-btn">← Back to Home</a>
+<h1>Homework 10: Poisson Processes, Polynomial Regression &amp; Inequalities</h1>
+<div class="subtitle">The Poisson process, the Cauchy–Schwarz and Hölder inequalities, and regression with a parabola</div>
+
+<div class="box" style="margin-top:0">
+<div class="controls-grid" style="margin-bottom:0"><div class="control-panel"><label>Random seed (all simulations of the page)</label><input type="number" id="seed" value="2026" onchange="runAll()"></div></div>
+</div>
+
+<h2>Exercise 1. The Poisson process</h2>
+
+<div class="report-section">
+<h3>Definition and theoretical results</h3>
+<p>A <b>Poisson process with rate λ &gt; 0</b> is a counting process (N(t))<sub>t≥0</sub>, N(t) = number of arrivals in (0, t], with N(0) = 0, <i>independent increments</i> (the numbers of arrivals in disjoint intervals are independent), <i>stationary increments</i> (the law of N(t + h) − N(t) depends only on h), and, for small h, <i>P(N(h) = 1) = λh + o(h)</i> and <i>P(N(h) ≥ 2) = o(h)</i> (arrivals are rare and do not occur simultaneously). Let S<sub>n</sub> be the time of the n-th arrival (S<sub>0</sub> = 0) and T<sub>n</sub> = S<sub>n</sub> − S<sub>n−1</sub> the n-th interarrival time. The results to be proved, and then checked by simulation, are:</p>
+<ol>
+<li><b>Counts:</b> N(t) ~ Poisson(λt): P(N(t) = n) = e<sup>−λt</sup>(λt)<sup>n</sup>/n!.</li>
+<li><b>Interarrival times:</b> T<sub>1</sub>, T<sub>2</sub>, … are i.i.d. exponential(λ), with density λe<sup>−λt</sup>, mean 1/λ and variance 1/λ².</li>
+<li><b>Arrival times:</b> S<sub>n</sub> ~ Gamma(n, λ) (Erlang), density λ<sup>n</sup>t<sup>n−1</sup>e<sup>−λt</sup>/(n − 1)!, mean n/λ, variance n/λ².</li>
+<li><b>Conditional uniformity:</b> given N(t) = n, the arrival times S<sub>1</sub> &lt; … &lt; S<sub>n</sub> have the law of the order statistics of n i.i.d. uniform variables on (0, t).</li>
+<li><b>Converse (justification of the simulation algorithm):</b> a counting process whose interarrival times are i.i.d. exponential(λ) is a Poisson process with rate λ.</li>
+</ol>
+
+<h4>Proof of 1 (counts)</h4>
+<div class="proof">
+<p>Let P<sub>n</sub>(t) = P(N(t) = n). Condition on the last small interval (t, t + h] and use independent and stationary increments:</p>
+<div class="math-block">P<sub>0</sub>(t + h) = P<sub>0</sub>(t)(1 − λh + o(h)), &nbsp;&nbsp; P<sub>n</sub>(t + h) = P<sub>n</sub>(t)(1 − λh) + P<sub>n−1</sub>(t) λh + o(h)</div>
+<p>(for N(t + h) = n there is either no arrival in the last interval, or one arrival and n − 1 before; two or more arrivals have probability o(h)). Dividing by h and letting h → 0 gives the system <i>P′<sub>0</sub> = −λP<sub>0</sub></i>, <i>P′<sub>n</sub> = −λP<sub>n</sub> + λP<sub>n−1</sub></i> with P<sub>0</sub>(0) = 1, P<sub>n</sub>(0) = 0. The first equation gives P<sub>0</sub>(t) = e<sup>−λt</sup>. Setting P<sub>n</sub>(t) = e<sup>−λt</sup>Q<sub>n</sub>(t), the second becomes Q′<sub>n</sub> = λQ<sub>n−1</sub> with Q<sub>0</sub> = 1, Q<sub>n</sub>(0) = 0, whose solution by induction is Q<sub>n</sub>(t) = (λt)<sup>n</sup>/n!. Hence N(t) ~ Poisson(λt), and in particular E N(t) = Var N(t) = λt. ∎</p>
+</div>
+
+<h4>Proof of 2 (interarrival times)</h4>
+<div class="proof">
+<p><b>Distribution of T<sub>1</sub>.</b> The first arrival is after t if and only if there is no arrival in (0, t]: {T<sub>1</sub> &gt; t} = {N(t) = 0}. By part 1, P(T<sub>1</sub> &gt; t) = e<sup>−λt</sup>, so T<sub>1</sub> has distribution function 1 − e<sup>−λt</sup> and density λe<sup>−λt</sup>: T<sub>1</sub> ~ Exp(λ), with mean ∫<sub>0</sub><sup>∞</sup> P(T<sub>1</sub> &gt; t) dt = 1/λ and E T<sub>1</sub>² = 2/λ², so Var T<sub>1</sub> = 1/λ².</p>
+<p><b>Independence and identical law.</b> Fix s &gt; 0 and consider the event {S<sub>1</sub> ∈ (s, s + ds]} (this event depends only on the arrivals in (0, s + ds]). The process after time s, N(s + u) − N(s), is by independent and stationary increments a Poisson process with rate λ, independent of the past, so
+P(T<sub>2</sub> &gt; u | T<sub>1</sub> = s) = P(N(s + u) − N(s) = 0) = e<sup>−λu</sup>, which does not depend on s. Therefore T<sub>2</sub> ~ Exp(λ) and T<sub>2</sub> is independent of T<sub>1</sub>. Repeating the argument at the n-th arrival (using the same property at the random times S<sub>n</sub>, which is the strong Markov property of the process; for the Poisson process it follows by approximating S<sub>n</sub> with discrete times), T<sub>n+1</sub> is exponential(λ) and independent of (T<sub>1</sub>, …, T<sub>n</sub>). ∎</p>
+<p><b>Memorylessness.</b> P(T &gt; s + t | T &gt; s) = e<sup>−λ(s+t)</sup>/e<sup>−λs</sup> = P(T &gt; t): the time to wait for the next arrival does not depend on how long one has already waited. It is the only property that characterizes the exponential: if g(t) = P(T &gt; t) satisfies g(s + t) = g(s) g(t) and is monotone, then g(t) = e<sup>−λt</sup> for some λ (Cauchy's functional equation).</p>
+</div>
+
+<h4>Proof of 3 (arrival times)</h4>
+<div class="proof">
+<p>S<sub>n</sub> = T<sub>1</sub> + … + T<sub>n</sub> is a sum of independent Exp(λ) variables. Using the moment generating function of the exponential, E e<sup>θT</sup> = λ/(λ − θ) for θ &lt; λ, independence gives E e<sup>θS<sub>n</sub></sup> = (λ/(λ − θ))<sup>n</sup>, which is the m.g.f. of Gamma(n, λ): hence S<sub>n</sub> ~ Gamma(n, λ). Equivalently, by induction with the convolution formula, if f<sub>n−1</sub>(y) = λ<sup>n−1</sup>y<sup>n−2</sup>e<sup>−λy</sup>/(n − 2)!,</p>
+<div class="math-block">f<sub>n</sub>(x) = ∫<sub>0</sub><sup>x</sup> f<sub>n−1</sub>(y) λe<sup>−λ(x−y)</sup> dy = <span class="frac"><span>λ<sup>n</sup> e<sup>−λx</sup></span><span>(n − 2)!</span></span> ∫<sub>0</sub><sup>x</sup> y<sup>n−2</sup> dy = <span class="frac"><span>λ<sup>n</sup> x<sup>n−1</sup> e<sup>−λx</sup></span><span>(n − 1)!</span></span></div>
+<p>Mean and variance add up: E S<sub>n</sub> = n/λ and Var S<sub>n</sub> = n/λ². <b>Link with the counts:</b> the events {S<sub>n</sub> ≤ t} and {N(t) ≥ n} coincide, so P(N(t) = n) = P(S<sub>n</sub> ≤ t) − P(S<sub>n+1</sub> ≤ t), and the Erlang distribution function P(S<sub>n</sub> ≤ t) = 1 − e<sup>−λt</sup>∑<sub>j&lt;n</sub>(λt)<sup>j</sup>/j! gives back e<sup>−λt</sup>(λt)<sup>n</sup>/n! as the difference of two consecutive terms: the two descriptions of the process (counts and times) are consistent. ∎</p>
+</div>
+
+<h4>Proof of 4 (conditional uniformity) and 5 (converse)</h4>
+<div class="proof">
+<p><b>4.</b> By part 2 the joint density of (S<sub>1</sub>, …, S<sub>n</sub>) is ∏ λe<sup>−λ(s<sub>i</sub>−s<sub>i−1</sub>)</sup> = λ<sup>n</sup>e<sup>−λs<sub>n</sub></sup> on 0 &lt; s<sub>1</sub> &lt; … &lt; s<sub>n</sub>, and the event {N(t) = n} is {S<sub>n</sub> ≤ t &lt; S<sub>n+1</sub>}, with the probability e<sup>−λ(t−s<sub>n</sub>)</sup> that T<sub>n+1</sub> exceeds t − s<sub>n</sub>. So the conditional density is</p>
+<div class="math-block"><span class="frac"><span>λ<sup>n</sup> e<sup>−λs<sub>n</sub></sup> · e<sup>−λ(t−s<sub>n</sub>)</sup></span><span>e<sup>−λt</sup>(λt)<sup>n</sup>/n!</span></span> = <span class="frac"><span>n!</span><span>t<sup>n</sup></span></span>, &nbsp; 0 &lt; s<sub>1</sub> &lt; … &lt; s<sub>n</sub> &lt; t</div>
+<p>which is the density of the order statistics of n i.i.d. U(0, t) variables (n! orderings of the n unordered uniform points have total density 1/t<sup>n</sup>). In particular, given N(t) = n, each arrival is uniform on (0, t): arrivals are "completely random" in time, and an alternative way of simulating a Poisson process on (0, t] is to draw N ~ Poisson(λt) and then N uniform points.</p>
+<p><b>5.</b> Let the T<sub>i</sub> be i.i.d. Exp(λ) and N(t) = max{n: S<sub>n</sub> ≤ t}. By part 3, P(N(t) = n) = P(S<sub>n</sub> ≤ t) − P(S<sub>n+1</sub> ≤ t) = e<sup>−λt</sup>(λt)<sup>n</sup>/n!, so N(t) is Poisson(λt). Independent and stationary increments follow from the memorylessness: at any time s the residual time to the next arrival is again Exp(λ) and independent of the past, so the process after s restarts as a new Poisson process independent of N on (0, s]. Hence the simulation by cumulating exponentials, which is the algorithm used below, generates exactly a Poisson process. ∎</p>
+</div>
+</div>
+
+<div class="box">
+<h4 style="margin-top:0">Simulation and comparison with the theory</h4>
+<p>For each of <em>R</em> independent realizations the page generates <em>K</em> consecutive arrival times by cumulating exponential(λ) interarrival times obtained by inversion (T = −ln(1 − U)/λ), with K large enough that the K-th arrival falls after the observation window [0, T<sub>w</sub>] with overwhelming probability. Using a fixed number K of events (rather than stopping at T<sub>w</sub>) keeps the interarrival times exactly i.i.d. The observed distributions are compared with the theory with Kolmogorov–Smirnov tests (λ is known, so no parameter is estimated), a χ² goodness-of-fit test for the counts, and moment checks.</p>
+<div class="controls-grid">
+<div class="control-panel"><label>Rate λ (0.1 to 20)</label><input type="number" id="lam" min="0.1" max="20" step="0.1" value="2" onchange="runPoisson();runSlots()"></div>
+<div class="control-panel"><label>Window length T<sub>w</sub> (1 to 200)</label><input type="number" id="win" min="1" max="200" step="1" value="20" onchange="runPoisson()"></div>
+<div class="control-panel"><label>Realizations R (100 to 5000)</label><input type="number" id="reps" min="100" max="5000" step="100" value="2000" onchange="runPoisson()"></div>
+</div>
+<button class="action-btn" onclick="runPoisson();runSlots()">Simulate the Poisson process</button>
+<div class="fig" style="margin-top:16px" id="figPaths"></div>
+<div class="figrow"><div class="fig" id="figGap"></div><div class="fig" id="figQQ"></div></div>
+<div class="figrow"><div class="fig" id="figS1"></div><div class="fig" id="figS3"></div><div class="fig" id="figS10"></div></div>
+<div class="figrow"><div class="fig" id="figCnt"></div><div class="fig" id="figUni"></div></div>
+<p class="caption" id="capPoi"></p>
+<div id="tabPoi"></div>
+</div>
+
+<div class="box">
+<h4 style="margin-top:0">From the axioms to the exponential: Bernoulli slots</h4>
+<p>The definition says that in a short interval of length δ there is an arrival with probability about λδ and none with the complementary probability, independently from slot to slot. Cutting the line in slots of length δ and putting an arrival in each slot with probability p = λδ gives interarrival times equal to δ times a geometric variable, with P(T &gt; t) = (1 − λδ)<sup>t/δ</sup> → e<sup>−λt</sup> when δ → 0. The experiment draws 200,000 such interarrival times for several δ and measures their Kolmogorov distance from Exp(λ): it should decrease linearly in δ (slope 1), because it is about 1 − e<sup>−p</sup> with p = λδ.</p>
+<div class="fig" id="figSlots"></div>
+<p class="caption" id="capSlots"></p>
+</div>
+
+<h2>Exercise 1.B. The Cauchy–Schwarz and Hölder inequalities</h2>
+
+<div class="report-section">
+<h3>Statements and proofs</h3>
+<p><b>Cauchy–Schwarz inequality.</b> For x, y ∈ ℝ<sup>n</sup> (or any inner product space), <i>|x · y| ≤ ‖x‖ ‖y‖</i>, with equality iff x and y are linearly dependent.</p>
+<div class="proof">
+<p><b>Proof.</b> If y = 0 both sides are 0. Otherwise, for every real t, <i>0 ≤ ‖x − ty‖² = ‖x‖² − 2t(x · y) + t²‖y‖²</i>, a quadratic polynomial in t that is never negative, so its discriminant is not positive: 4(x · y)² − 4‖x‖²‖y‖² ≤ 0, which is the claim. Equivalently, choosing t = (x · y)/‖y‖² (the value that minimizes the polynomial) gives 0 ≤ ‖x‖² − (x · y)²/‖y‖². Equality holds iff the minimum is 0, i.e. iff x = ty for some t (x − ty = 0). ∎</p>
+<p><b>Geometric reading.</b> (x · y)/‖y‖² · y is the orthogonal projection of x on the direction of y, and its length cannot exceed ‖x‖: |x · y|/‖y‖ ≤ ‖x‖. In terms of the angle, x · y = ‖x‖‖y‖cos θ and the inequality says |cos θ| ≤ 1.</p>
+</div>
+<p><b>Consequences for the correlation coefficient.</b> For the centered vectors u = x − x̄1 and v = y − ȳ1, Pearson's coefficient is <i>r = u · v/(‖u‖ ‖v‖) = ∑(x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ)/√(∑(x<sub>i</sub> − x̄)² ∑(y<sub>i</sub> − ȳ)²)</i>. Cauchy–Schwarz shows that the normalization by ‖u‖‖v‖ is the right one: <b>−1 ≤ r ≤ 1</b>, with |r| = 1 iff v = tu, i.e. iff all the points lie on a straight line (with positive slope for r = 1 and negative for r = −1). The same proof in L²(P) gives |Cov(X, Y)| ≤ σ<sub>X</sub>σ<sub>Y</sub> (E[XY]² ≤ E[X²]E[Y²]) and |ρ| ≤ 1 for random variables, with equality iff Y = a + bX almost surely. It is also what makes R² = corr(y, ŷ)² of Exercise 2 lie in [0, 1].</p>
+
+<p><b>Hölder's inequality.</b> Let p, q &gt; 1 with 1/p + 1/q = 1 (conjugate exponents). For x, y ∈ ℝ<sup>n</sup>,</p>
+<div class="math-block">∑<sub>i</sub> |x<sub>i</sub> y<sub>i</sub>| ≤ ‖x‖<sub>p</sub> ‖y‖<sub>q</sub>, &nbsp;&nbsp; ‖x‖<sub>p</sub> = (∑ |x<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup></div>
+<div class="proof">
+<p><b>Step 1 (Young's inequality).</b> For a, b ≥ 0: <i>ab ≤ a<sup>p</sup>/p + b<sup>q</sup>/q</i>, with equality iff a<sup>p</sup> = b<sup>q</sup>. If a = 0 or b = 0 it is trivial. Otherwise, the logarithm is concave, so (weighted AM–GM, i.e. Jensen with weights 1/p and 1/q) ln(a<sup>p</sup>/p + b<sup>q</sup>/q) ≥ (1/p) ln a<sup>p</sup> + (1/q) ln b<sup>q</sup> = ln(ab), with equality iff a<sup>p</sup> = b<sup>q</sup> (strict concavity).</p>
+<p><b>Step 2.</b> If x = 0 or y = 0 the claim is trivial. Otherwise, let a<sub>i</sub> = |x<sub>i</sub>|/‖x‖<sub>p</sub> and b<sub>i</sub> = |y<sub>i</sub>|/‖y‖<sub>q</sub>, so that ∑a<sub>i</sub><sup>p</sup> = ∑b<sub>i</sub><sup>q</sup> = 1. By Young, ∑a<sub>i</sub>b<sub>i</sub> ≤ (1/p)∑a<sub>i</sub><sup>p</sup> + (1/q)∑b<sub>i</sub><sup>q</sup> = 1/p + 1/q = 1; multiplying by ‖x‖<sub>p</sub>‖y‖<sub>q</sub> gives the claim. Equality holds iff a<sub>i</sub><sup>p</sup> = b<sub>i</sub><sup>q</sup> for every i, i.e. iff |x<sub>i</sub>|<sup>p</sup> and |y<sub>i</sub>|<sup>q</sup> are proportional. ∎</p>
+<p><b>Special case and generalizations.</b> For p = q = 2, Hölder is Cauchy–Schwarz (and the equality condition becomes |x<sub>i</sub>| ∝ |y<sub>i</sub>|; together with the signs, linear dependence). For integrals and expectations the same proof gives ∫|fg| ≤ (∫|f|<sup>p</sup>)<sup>1/p</sup>(∫|g|<sup>q</sup>)<sup>1/q</sup> and E|XY| ≤ (E|X|<sup>p</sup>)<sup>1/p</sup>(E|Y|<sup>q</sup>)<sup>1/q</sup>. Taking Y = 1 on a probability space yields <b>Lyapunov's inequality</b> ‖X‖<sub>r</sub> ≤ ‖X‖<sub>s</sub> for r &lt; s, which explains why finite higher moments imply finite lower moments (and why L² convergence implies L¹ convergence), and Hölder is the tool to prove <b>Minkowski's inequality</b> (the triangle inequality for ‖·‖<sub>p</sub>).</p>
+</div>
+</div>
+
+<div class="box">
+<h4 style="margin-top:0">Numerical check of the inequalities</h4>
+<p>The page draws random pairs of vectors and verifies that the ratio |x · y|/(‖x‖‖y‖) (Cauchy–Schwarz) and ∑|x<sub>i</sub>y<sub>i</sub>|/(‖x‖<sub>p</sub>‖y‖<sub>q</sub>) (Hölder) never exceed 1, and builds the vectors for which equality holds.</p>
+<div class="controls-grid">
+<div class="control-panel"><label>Dimension d (2 to 200)</label><input type="number" id="hd" min="2" max="200" value="5" onchange="runIneq()"></div>
+<div class="control-panel"><label>Hölder exponent p (1.1 to 20; q = p/(p−1))</label><input type="number" id="hp" min="1.1" max="20" step="0.1" value="3" onchange="runIneq()"></div>
+<div class="control-panel"><label>Random pairs</label><input type="number" id="ht" min="100" max="100000" step="100" value="20000" onchange="runIneq()"></div>
+</div>
+<button class="action-btn" onclick="runIneq()">Test the inequalities</button>
+<div class="figrow"><div class="fig" id="figCS"></div><div class="fig" id="figHo"></div></div>
+<div id="ineqOut" class="summary"></div>
+</div>
+
+<h2>Exercise 2. Regression with a parabola and the coefficient of determination</h2>
+
+<div class="report-section">
+<h3>Setting and theoretical results</h3>
+<p>This exercise extends the regression of <a href="hw3.html">Homework 3</a> (the straight line: solution for a and b, the two regression lines, r as the geometric mean of the regression coefficients) by adding a quadratic term. Given the pairs (x<sub>i</sub>, y<sub>i</sub>), i = 1, …, n, the <b>linear model</b> is ŷ = a + bx and the <b>quadratic model</b> is ŷ = a + bx + cx². Both are fitted by least squares: the coefficient vector minimizes SSE = ∑(y<sub>i</sub> − ŷ<sub>i</sub>)². In matrix form, with the design matrix X (columns 1, x, x² for the parabola), the minimizer solves the normal equations <i>XᵀX β = Xᵀy</i>, so β̂ = (XᵀX)<sup>−1</sup>Xᵀy and ŷ = Xβ̂ is the orthogonal projection of y on the column space of X. The total, regression and residual sums of squares are SST = ∑(y<sub>i</sub> − ȳ)², SSR = ∑(ŷ<sub>i</sub> − ȳ)², SSE = ∑(y<sub>i</sub> − ŷ<sub>i</sub>)², and</p>
+<div class="math-block">R² = 1 − <span class="frac"><span>SSE</span><span>SST</span></span> = <span class="frac"><span>SSR</span><span>SST</span></span>, &nbsp;&nbsp; R²<sub>adj</sub> = 1 − (1 − R²) <span class="frac"><span>n − 1</span><span>n − k − 1</span></span> (k = number of regressors: 1 for the line, 2 for the parabola)</div>
+
+<h4>Properties, with proofs</h4>
+<div class="proof">
+<p><b>(a) SST = SSR + SSE, so 0 ≤ R² ≤ 1</b> (provided that the model contains the intercept). The residual vector e = y − ŷ is orthogonal to every column of X, in particular to the column of ones, so ∑e<sub>i</sub> = 0 and ȳ is also the mean of ŷ; thus e is orthogonal to ŷ − ȳ1 (a combination of the columns) and Pythagoras applied to y − ȳ1 = (ŷ − ȳ1) + e gives SST = SSR + SSE. Without an intercept the decomposition fails and the usual R² can be negative or depend on the definition used.</p>
+<p><b>(b) R² = corr(y, ŷ)²</b> (for every model with an intercept). By the orthogonality above, the centered vectors y − ȳ1 and ŷ − ȳ1 satisfy (y − ȳ1)·(ŷ − ȳ1) = ‖ŷ − ȳ1‖² = SSR, so corr(y, ŷ) = SSR/√(SST·SSR) = √(SSR/SST) = √R². Geometrically R² = cos²θ, where θ is the angle between the centered y and its projection.</p>
+<p><b>(c) Line: R²<sub>lin</sub> = r².</b> For ŷ = a + bx, the centered fitted vector is b(x − x̄1) with b = ∑(x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ)/∑(x<sub>i</sub> − x̄)²; then corr(y, ŷ) = corr(y, bx) = sign(b)·r, hence by (b) R² = r², where r is Pearson's correlation coefficient between x and y. Only the sign of the relation is lost.</p>
+<p><b>(d) Monotonicity: adding regressors never lowers R².</b> The column space of the line is contained in that of the parabola, so the minimum of SSE over the larger space cannot be larger: R²<sub>quad</sub> ≥ R²<sub>lin</sub> = r², with the same data. R²<sub>adj</sub> penalizes the extra parameter and can decrease.</p>
+<p><b>(e) When is R²<sub>quad</sub> = r²?</b> Let z = x² and let e<sub>y</sub>, e<sub>z</sub> be the residuals of the regressions of y and z on x (the part of y and of x² not explained by a straight line). The parabola adds to the line exactly the regression of e<sub>y</sub> on e<sub>z</sub>, and (the "partial correlation" identity)</p>
+<div class="math-block">1 − R²<sub>quad</sub> = (1 − r²)(1 − r²<sub>yz·x</sub>), &nbsp; r<sub>yz·x</sub> = corr(e<sub>y</sub>, e<sub>z</sub>), &nbsp; i.e. &nbsp; R²<sub>quad</sub> = r² + (1 − r²) r²<sub>yz·x</sub></div>
+<p>(because SSE<sub>lin</sub> = (1 − r²)SST and SSE<sub>quad</sub> = SSE<sub>lin</sub> − (e<sub>y</sub>·e<sub>z</sub>)²/‖e<sub>z</sub>‖² = SSE<sub>lin</sub>(1 − r²<sub>yz·x</sub>)). Therefore <b>R²<sub>quad</sub> = r² if and only if r<sub>yz·x</sub> = 0, i.e. if and only if the estimated quadratic coefficient ĉ is zero</b> (ĉ = e<sub>y</sub>·e<sub>z</sub>/‖e<sub>z</sub>‖²): the best parabola is a straight line. This happens for data lying exactly on a line, and also when the x-values are symmetric about their mean and y is an odd function of x − x̄: then x² is orthogonal to x (∑(x<sub>i</sub> − x̄)³ = 0) and to the constants after centering, so e<sub>z</sub> is the centered (x − x̄)², and e<sub>y</sub>·e<sub>z</sub> = ∑(y<sub>i</sub> − ȳ)(x<sub>i</sub> − x̄)² = 0 when the contributions of the pairs ±(x − x̄) cancel. In that symmetric design the two regressors are uncorrelated, and in general <i>R²<sub>quad</sub> = r²<sub>yx</sub> + r²<sub>yz</sub></i> (sum of the squared simple correlations), which equals r² only if r<sub>yz</sub> = 0.</p>
+<p><b>(f) Significance of the quadratic term.</b> Since the models are nested, the F statistic F = (SSE<sub>lin</sub> − SSE<sub>quad</sub>)/(SSE<sub>quad</sub>/(n − 3)) has an F(1, n − 3) distribution under H<sub>0</sub>: c = 0 (assuming normal errors) and equals the square of the t statistic of ĉ. Equivalently F = (n − 3) r²<sub>yz·x</sub>/(1 − r²<sub>yz·x</sub>), so an increase of R² is significant only if the partial correlation is large relative to n.</p>
+</div>
+
+<h4>Differences from the linear case</h4>
+<ul>
+<li><b>R² is no longer a squared Pearson correlation of x and y.</b> It is the squared correlation between y and the fitted values (the "multiple correlation coefficient" R = corr(y, ŷ) ≥ |r|), has no sign (a parabola can go up and down) and measures the fraction of variability explained by a <em>curve</em>. Pearson's r only detects <em>linear</em> association: for y = x² on a symmetric interval r = 0 although y is a function of x, while R²<sub>quad</sub> ≈ 1.</li>
+<li><b>R²<sub>quad</sub> ≥ r² always</b>, so a higher R² does not prove that the parabola is the right model: it can be an overfit (a polynomial of degree n − 1 gives R² = 1). Use R²<sub>adj</sub>, the F (or t) test of c, residual plots and cross-validation.</li>
+<li><b>Collinearity.</b> For positive x, x and x² are almost collinear (for x uniform on (0, 6) corr(x, x²) ≈ 0.97), the standard errors of the coefficients are inflated by the factor VIF = 1/(1 − corr(x, x²)²), even if R² is high; centering x (as the code does) removes most of it.</li>
+<li><b>Interpretation and extrapolation.</b> The slope b is not "the effect of x" anymore (it depends on x through b + 2cx) and the parabola extrapolates badly.</li>
+</ul>
+</div>
+
+<div class="box">
+<h4 style="margin-top:0">Experiment: line and parabola on the same data</h4>
+<p>Choose a data-generating scenario (or paste your own data); the page fits the line and the parabola by least squares, computes the quantities above and checks the identity of point (e).</p>
+<div class="controls-grid">
+<div class="control-panel"><label>Scenario</label><select id="scn" onchange="runReg()">
+<option value="quad">Parabola + noise (x ~ U(0, 6), y = 2 + 1.5x − 0.4x²)</option>
+<option value="line">Straight line + noise (x ~ U(0, 6), y = 1 + 2x)</option>
+<option value="even">Even function, symmetric design (x from −3 to 3, y = x²)</option>
+<option value="odd">Odd function, symmetric design (x from −3 to 3, y = x³/3)</option>
+<option value="ans1">Anscombe I (data of Homework 3, linear)</option>
+<option value="ans2">Anscombe II (data of Homework 3, curved)</option>
+<option value="custom">Your own data (x, y pairs)</option></select></div>
+<div class="control-panel"><label>Points n (8 to 500)</label><input type="number" id="rn" min="8" max="500" value="40" onchange="runReg()"></div>
+<div class="control-panel"><label>Noise standard deviation (simulated scenarios)</label><input type="number" id="rnoise" min="0" max="20" step="0.1" value="0.8" onchange="runReg()"></div>
+</div>
+<div class="control-panel" id="customBox" style="display:none;margin-bottom:14px"><label>Pairs "x, y", one per line (at least 8)</label><textarea id="customText" rows="5" placeholder="0.5, 1.2&#10;1.0, 2.9&#10;…" onchange="runReg()"></textarea></div>
+<button class="action-btn" onclick="runReg()">Fit the line and the parabola</button>
+<div class="figrow"><div class="fig" id="figFit"></div><div class="fig" id="figRes"></div></div>
+<div class="figrow"><div class="fig" id="figDeg"></div><div class="fig" id="figR2"></div></div>
+<p class="caption" id="capReg"></p>
+<div id="regOut"></div>
+<h4>The same comparison for the scenarios (same n, noise and seed; the Anscombe data have fixed values)</h4>
+<div id="tabScn"></div>
+</div>
+
+<div class="report-section">
+<h3>Discussion</h3>
+<p><b>Linear case.</b> With a straight line, R² and r² are the same number (property (c)): there is a single "explained fraction" and it is symmetric in x and y. <b>Parabola.</b> R²<sub>quad</sub> is the squared correlation of y with ŷ and is always at least r² (property (d)), and the difference is explained by the partial correlation of y and x² given x (property (e)): the quantity that tells whether the curvature is real. The table of scenarios shows the typical outcomes. When the relation is a true parabola, r² is only moderate (the line captures the average trend) while R²<sub>quad</sub> is close to 1, and the F test for c is highly significant. When the relation is a straight line, R²<sub>quad</sub> exceeds r² only by a small amount and ĉ is not (or barely) significant; the adjusted R² is an unreliable referee here, because it increases whenever F &gt; 1 (|t| &gt; 1), a very lenient criterion, so the F (or t) test of the quadratic term, residual plots and cross-validation are the tools to use. When the relation is even on a symmetric design, r ≈ 0 but R²<sub>quad</sub> ≈ 1: this is the case in which Pearson's coefficient fails completely and R² of the right model succeeds. The data sets of Homework 3 show the extreme cases with the same r: Anscombe I (linear) gives r² = 0.667 and R²<sub>quad</sub> = 0.687, with F = 0.53 and a non-significant quadratic term (the adjusted R² actually decreases, from 0.629 to 0.609), whereas Anscombe II (a smooth curve) has exactly the same r² = 0.666 but R²<sub>quad</sub> = 0.9999995: the parabola explains practically everything that the line, and the correlation coefficient, left unexplained. When the relation is odd on a symmetric design, ĉ is exactly zero without noise (and close to zero with noise) so that R²<sub>quad</sub> = r²: the case in which the two quantities coincide even though the model has an extra term.</p>
+<p><b>Conditions of coincidence, in summary.</b> (1) R² = r² for the simple linear model with intercept, always. (2) For the parabola, R²<sub>quad</sub> = r² iff ĉ = 0 (equivalently, iff the partial correlation of y and x² given x vanishes): exact linear data, or an odd relation on a symmetric design. (3) In every other case R²<sub>quad</sub> &gt; r², and r² must not be used to describe the fit of the parabola. (4) Without intercept, or for non-nested comparisons, none of these identities holds.</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+let rand=Math.random;
+const getSeed=()=>{let s=parseInt($('seed').value);if(!isFinite(s)){s=2026;$('seed').value=s;}return s;};
+const g=(v,d=4)=>{if(v===null||v===undefined||Number.isNaN(v))return '-';if(!isFinite(v))return v>0?'∞':'−∞';const a=Math.abs(v);if(a!==0&&(a>=1e6||a<1e-3))return v.toExponential(d-1);return String(+v.toPrecision(d));};
+const fmtP=p=>p<1e-300?'< 1e-300':(p<1e-4?p.toExponential(2):p.toFixed(4));
+const clampN=(id,lo,hi,d)=>{let v=parseFloat($(id).value);if(!isFinite(v))v=d;v=Math.min(hi,Math.max(lo,v));$(id).value=v;return v;};
+function randn(){let u=0;while(u===0)u=rand();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rand());}
+
+// ---------- special functions ----------
+function lgamma(x){const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(x<.5)return Math.log(Math.PI/Math.sin(Math.PI*x))-lgamma(1-x);x-=1;let a=c[0];const t=x+7.5;for(let i=1;i<9;i++)a+=c[i]/(x+i);return .5*Math.log(2*Math.PI)+(x+.5)*Math.log(t)-t+Math.log(a);}
+function gammaQ(a,x){if(x<=0)return 1;const lg=-x+a*Math.log(x)-lgamma(a);
+  if(x<a+1){let ap=a,sum=1/a,del=sum;for(let n=0;n<3000;n++){ap++;del*=x/ap;sum+=del;if(Math.abs(del)<Math.abs(sum)*1e-16)break;}return Math.max(0,1-sum*Math.exp(lg));}
+  const tiny=1e-300;let b=x+1-a,c=1/tiny,d=1/b,h=d;for(let i=1;i<3000;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<tiny)d=tiny;c=b+an/c;if(Math.abs(c)<tiny)c=tiny;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-16)break;}return Math.exp(lg)*h;}
+function betacf(a,b,x){const FP=1e-300,qab=a+b,qap=a+1,qam=a-1;let c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;
+  for(let m=1;m<=500;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-16)break;}return h;}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+const fSF=(F,d1,d2)=>F<=0?1:ibeta(d2/(d2+d1*F),d2/2,d1/2);           // upper tail of F(d1,d2)
+const tSF2=(t,df)=>ibeta(df/(df+t*t),df/2,.5);                        // two-sided p of Student t
+function ksP(D,n){const x=Math.sqrt(n)*D;if(x<.2)return 1;let s=0;for(let j=1;j<=100;j++){const t=Math.exp(-2*j*j*x*x);s+=(j%2?1:-1)*t;if(t<1e-16)break;}return Math.min(1,Math.max(0,2*s));}
+function ksStat(arr,F){const a=Float64Array.from(arr).sort(),n=a.length;let D=0;for(let i=0;i<n;i++){const f=F(a[i]);D=Math.max(D,Math.abs((i+1)/n-f),Math.abs(i/n-f));}return D;}
+
+// ---------- charts ----------
+const COL={ink:'#3d4a3e',grid:'#e6dfd3',sage:'#728c75',light:'#a3b899',ocra:'#e8b86b',red:'#e06651',violet:'#8f729e',blue:'#5b86a8',muted:'#7a7060'};
+const TX=(x,y,s,o={})=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-family="Georgia,serif" font-size="${o.size||12}" fill="${o.fill||COL.muted}" text-anchor="${o.anchor||'middle'}"${o.bold?' font-weight="bold"':''}${o.rot?` transform="rotate(${o.rot} ${x} ${y})"`:''}>${esc(s)}</text>`;
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const pow10=v=>'10'+String(Math.round(v)).split('').map(c=>SUP[c]).join('');
+function niceTicks(lo,hi,n){const span=hi-lo,raw=span/n,e=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/e,st=(f<=1?1:f<=2?2:f<=5?5:10)*e,out=[];for(let v=Math.ceil(lo/st-1e-9)*st;v<=hi+1e-9*st;v+=st)out.push(+v.toPrecision(12));return out;}
+function legend(items,x,y,w){let s='',cx=x,cy=y;items.forEach(it=>{const wd=17+it.name.length*5.6+14;if(w&&cx+wd>w){cx=x;cy+=15;}
+  if(it.line)s+=`<line x1="${cx}" x2="${cx+14}" y1="${cy-3.5}" y2="${cy-3.5}" stroke="${it.color}" stroke-width="2"${it.dash?' stroke-dasharray="4 3"':''}/>`;
+  else if(it.box)s+=`<rect x="${cx}" y="${cy-9}" width="10" height="10" fill="${it.color}" opacity=".75"/>`;
+  else s+=`<circle cx="${cx+5}" cy="${cy-3.5}" r="3.2" fill="${it.color}"/>`;
+  s+=TX(cx+17,cy,it.name,{anchor:'start'});cx+=wd;});return s;}
+let uid=0;
+function chart(o,fn){
+  const w=o.w||460,h=o.h||320,l=o.l||56,r=14,nl=o.legend?Math.max(1,Math.ceil(o.legend.reduce((a,it)=>a+17+it.name.length*5.6+14,0)/(w-l-r))):0,t=30+nl*15,b=o.xl?48:32,pw=w-l-r,ph=h-t-b,id='cp'+(++uid);
+  const X=x=>l+(x-o.xmin)/(o.xmax-o.xmin)*pw,Y=y=>t+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  const xt=o.xticks||niceTicks(o.xmin,o.xmax,6),yt=o.yticks||niceTicks(o.ymin,o.ymax,5),xf=o.xfmt||(v=>g(v,3)),yf=o.yfmt||(v=>g(v,3));
+  let s=TX(w/2,16,o.title,{size:13.5,fill:COL.ink,bold:true});
+  if(o.legend)s+=legend(o.legend,l,36,w-r);
+  yt.forEach(v=>{const y=Y(v);if(y>=t-1&&y<=t+ph+1)s+=`<line x1="${l}" x2="${w-r}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${COL.grid}"/>`+TX(l-6,y+3.5,yf(v),{anchor:'end'});});
+  xt.forEach(v=>{const x=X(v);if(x>=l-1&&x<=w-r+1)s+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${t}" y2="${t+ph}" stroke="${COL.grid}"/>`+TX(x,t+ph+15,xf(v));});
+  s+=`<rect x="${l}" y="${t}" width="${pw}" height="${ph}" fill="none" stroke="${COL.muted}"/><clipPath id="${id}"><rect x="${l}" y="${t}" width="${pw}" height="${ph}"/></clipPath><g clip-path="url(#${id})">${fn(X,Y)}</g>`;
+  if(o.xl)s+=TX(l+pw/2,h-6,o.xl);if(o.yl)s+=TX(13,t+ph/2,o.yl,{rot:-90});
+  return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(o.title)}">${s}</svg>`;
+}
+const poly=(pts,X,Y,col,wd,extra='')=>`<polyline fill="none" stroke="${col}" stroke-width="${wd}" ${extra} points="${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`;
+const dots=(pts,X,Y,col,r=3.4)=>pts.map(p=>`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="${r}" fill="${col}" stroke="#FFFDF9" stroke-width="1"/>`).join('');
+const bars=(bs,X,Y,fill=COL.light,stroke=COL.sage)=>bs.map(b=>`<rect x="${X(b[0]).toFixed(1)}" y="${Y(b[2]).toFixed(1)}" width="${Math.max(0,X(b[1])-X(b[0])-.6).toFixed(1)}" height="${Math.max(0,Y(0)-Y(b[2])).toFixed(1)}" fill="${fill}" fill-opacity=".8" stroke="${stroke}" stroke-width=".6"/>`).join('');
+function histBins(arr,lo,hi,nb){const w=(hi-lo)/nb,c=new Array(nb).fill(0);let inside=0;for(const v of arr){if(v>=lo&&v<hi){c[Math.floor((v-lo)/w)]++;inside++;}}return c.map((k,i)=>[lo+i*w,lo+(i+1)*w,k/(arr.length*w)]);}
+const quant=(sorted,p)=>sorted[Math.min(sorted.length-1,Math.max(0,Math.floor(p*sorted.length)))];
+const mean=a=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i];return s/a.length;};
+const variance=a=>{const m=mean(a);let s=0;for(let i=0;i<a.length;i++)s+=(a[i]-m)**2;return s/(a.length-1);};
+
+// ============ EXERCISE 1 ============
+function erlangCDF(x,k,lam){if(x<=0)return 0;const t=lam*x;let term=1,sum=1;for(let j=1;j<k;j++){term*=t/j;sum+=term;}return 1-Math.exp(-t)*sum;}
+function gammaPDF(x,k,lam){if(x<=0)return 0;return Math.exp(k*Math.log(lam)+(k-1)*Math.log(x)-lam*x-lgamma(k));}
+function runPoisson(){
+  rand=mulberry32(getSeed());
+  const lam=clampN('lam',.1,20,2),Tw=clampN('win',1,200,20);let R=Math.round(clampN('reps',100,5000,2000));
+  const mu=lam*Tw,K=Math.max(12,Math.ceil(mu+8*Math.sqrt(mu)+10));R=Math.min(R,Math.floor(2.5e6/K));$('reps').value=R;
+  const gaps=new Float64Array(R*K),S1=new Float64Array(R),S3=new Float64Array(R),S10=new Float64Array(R),counts=new Int32Array(R),win=[],paths=[];let truncated=0;
+  for(let r=0;r<R;r++){let s=0,c=0;const path=r<5?[]:null;
+    for(let i=0;i<K;i++){const gp=-Math.log(1-rand())/lam;gaps[r*K+i]=gp;s+=gp;if(s<=Tw){c++;win.push(s/Tw);if(path)path.push(s);}
+      if(i===0)S1[r]=s;else if(i===2)S3[r]=s;else if(i===9)S10[r]=s;}
+    counts[r]=c;if(c===K)truncated++;if(path)paths.push(path);}
+  const res=[];const addRow=(q,emp,th,test)=>res.push([q,emp,th,test]);
+  const okTxt=p=>p>0.01?`<span class="ok">p = ${fmtP(p)}</span>`:`<span class="no">p = ${fmtP(p)}</span>`;
+  // --- sample paths
+  const lines=paths.map(p=>{const pts=[[0,0]];p.forEach((t,i)=>{pts.push([t,i]);pts.push([t,i+1]);});pts.push([Tw,p.length]);return pts;});
+  const grid=Array.from({length:101},(_,i)=>Tw*i/100),ymax=Math.max(mu+2.5*Math.sqrt(mu),...paths.map(p=>p.length))*1.05;
+  $('figPaths').innerHTML=chart({w:900,h:340,l:60,title:'Five sample paths of N(t), with the mean λt and the band λt ± 2√(λt)',xmin:0,xmax:Tw,ymin:0,ymax,xl:'time t',yl:'N(t)',legend:[{name:'sample paths',color:COL.sage,line:true},{name:'mean λt',color:COL.red,line:true,dash:true},{name:'λt ± 2√(λt)',color:COL.muted,line:true,dash:true}]},
+    (X,Y)=>lines.map((pts,i)=>poly(pts,X,Y,[COL.sage,COL.blue,COL.violet,COL.ocra,COL.light][i],1.6)).join('')+poly(grid.map(t=>[t,lam*t]),X,Y,COL.red,1.8,'stroke-dasharray="6 4"')+poly(grid.map(t=>[t,lam*t+2*Math.sqrt(lam*t)]),X,Y,COL.muted,1.2,'stroke-dasharray="3 4"')+poly(grid.map(t=>[t,Math.max(0,lam*t-2*Math.sqrt(lam*t))]),X,Y,COL.muted,1.2,'stroke-dasharray="3 4"'));
+  // --- interarrival times
+  const NG=Math.min(gaps.length,300000),gsub=gaps.subarray(0,NG),mG=mean(gsub),vG=variance(gsub),Dg=ksStat(gsub,x=>1-Math.exp(-lam*x));
+  addRow('Interarrival T: mean (n = '+NG+')',g(mG,5)+` (SE ${g(Math.sqrt(vG/NG),2)})`,'1/λ = '+g(1/lam,5),Math.abs(mG-1/lam)<3*Math.sqrt(vG/NG)?'<span class="ok">within 3 SE</span>':'<span class="no">outside 3 SE</span>');
+  addRow('Interarrival T: variance',g(vG,5),'1/λ² = '+g(1/lam/lam,5),'-');
+  addRow('Interarrival T: KS vs Exp(λ)','D = '+g(Dg,3),'0',okTxt(ksP(Dg,NG)));
+  // lag-1 autocorrelation (pooled within realizations)
+  let sxy=0,sxx=0,np=0;for(let r=0;r<R;r++)for(let i=0;i<K-1;i++){const a=gaps[r*K+i]-mG,b=gaps[r*K+i+1]-mG;sxy+=a*b;sxx+=a*a;np++;}
+  const ac=sxy/sxx;addRow('Independence: lag-1 autocorrelation of T',g(ac,3),'0 ± '+g(1.96/Math.sqrt(np),2),Math.abs(ac)<3/Math.sqrt(np)?'<span class="ok">compatible with 0</span>':'<span class="no">not compatible with 0</span>');
+  const hi=5/lam,hb=histBins(gsub,0,hi,40),dm=Math.max(...hb.map(b=>b[2]),lam);
+  $('figGap').innerHTML=chart({title:'Interarrival times vs Exp(λ)',xmin:0,xmax:hi,ymin:0,ymax:dm*1.1,xl:'T',yl:'density',legend:[{name:'simulated',color:COL.light,box:true},{name:'λe^(−λt)',color:COL.red,line:true}]},
+    (X,Y)=>bars(hb,X,Y)+poly(Array.from({length:101},(_,i)=>[hi*i/100,lam*Math.exp(-lam*hi*i/100)]),X,Y,COL.red,2.2));
+  const sg=Float64Array.from(gsub).sort(),qq=[];for(let i=1;i<100;i++){const p=i/100;qq.push([-Math.log(1-p)/lam,quant(sg,p)]);}const qm=Math.max(qq[98][0],qq[98][1])*1.05;
+  $('figQQ').innerHTML=chart({title:'Q–Q plot of the interarrival times',xmin:0,xmax:qm,ymin:0,ymax:qm,xl:'exponential quantiles',yl:'empirical quantiles',legend:[{name:'quantiles 1% … 99%',color:COL.violet,dot:true},{name:'y = x',color:COL.red,line:true,dash:true}]},
+    (X,Y)=>poly([[0,0],[qm,qm]],X,Y,COL.red,1.6,'stroke-dasharray="5 4"')+dots(qq,X,Y,COL.violet,2.8));
+  // --- arrival times S_k
+  [[1,S1,'figS1'],[3,S3,'figS3'],[10,S10,'figS10']].forEach(([k,arr,id])=>{
+    const m=mean(arr),v=variance(arr),D=ksStat(arr,x=>erlangCDF(x,k,lam)),hiK=(k+4*Math.sqrt(k)+2)/lam,hbk=histBins(arr,0,hiK,30),dmk=Math.max(...hbk.map(b=>b[2]),...Array.from({length:101},(_,i)=>gammaPDF(hiK*i/100,k,lam)));
+    addRow(`Arrival S<sub>${k}</sub>: mean / variance`,`${g(m,4)} / ${g(v,4)}`,`k/λ = ${g(k/lam,4)} / k/λ² = ${g(k/lam/lam,4)}`,'-');
+    addRow(`Arrival S<sub>${k}</sub>: KS vs Gamma(${k}, λ)`,'D = '+g(D,3),'0',okTxt(ksP(D,R)));
+    $(id).innerHTML=chart({title:`S${k} vs Gamma(${k}, λ)`,xmin:0,xmax:hiK,ymin:0,ymax:dmk*1.1,xl:`time of arrival ${k}`,yl:'density',legend:[{name:'simulated',color:COL.light,box:true},{name:'Gamma density',color:COL.red,line:true}]},
+      (X,Y)=>bars(hbk,X,Y)+poly(Array.from({length:151},(_,i)=>[hiK*i/150,gammaPDF(hiK*i/150,k,lam)]),X,Y,COL.red,2.2));});
+  // --- counts
+  const cm=mean(counts),cv=variance(counts),maxC=Math.ceil(mu+5*Math.sqrt(mu)+3),pm=[],pmf0=Math.exp(-mu);let pk=pmf0;pm.push(pk);for(let n=1;n<=maxC;n++){pk=pk*mu/n;pm.push(pk);}
+  const emp=new Array(maxC+1).fill(0);counts.forEach(c=>{if(c<=maxC)emp[c]++;});
+  // chi-square with merged bins (expected >= 5)
+  const bins=[];let accE=0,accO=0;for(let n=0;n<=maxC;n++){accE+=R*pm[n];accO+=emp[n];if(accE>=5){bins.push([accO,accE]);accE=0;accO=0;}}
+  if(bins.length){bins[bins.length-1][0]+=accO;bins[bins.length-1][1]+=accE;}
+  let chi=0;bins.forEach(([o,e])=>chi+=(o-e)**2/e);const dfc=bins.length-1,pchi=dfc>0?gammaQ(dfc/2,chi/2):1;
+  addRow('Counts N(T<sub>w</sub>): mean',g(cm,5)+` (SE ${g(Math.sqrt(cv/R),2)})`,'λT<sub>w</sub> = '+g(mu,5),Math.abs(cm-mu)<3*Math.sqrt(cv/R)?'<span class="ok">within 3 SE</span>':'<span class="no">outside 3 SE</span>');
+  addRow('Counts N(T<sub>w</sub>): variance and index of dispersion',`${g(cv,5)}, var/mean = ${g(cv/cm,4)}`,'λT<sub>w</sub> (var/mean = 1)','-');
+  addRow('Counts: χ² goodness of fit vs Poisson(λT<sub>w</sub>)',`χ² = ${g(chi,4)}, df = ${dfc}`,'-',okTxt(pchi));
+  if(truncated>0)addRow('Check','<span class="no">'+truncated+' realizations had K arrivals before T<sub>w</sub></span>','-','-');
+  const lo=Math.max(0,Math.floor(mu-4.5*Math.sqrt(mu)-1)),hiC=Math.min(maxC,Math.ceil(mu+4.5*Math.sqrt(mu)+1)),pts=[];for(let n=lo;n<=hiC;n++)pts.push(n);
+  const ymC=Math.max(...pts.map(n=>Math.max(emp[n]/R,pm[n])))*1.12;
+  $('figCnt').innerHTML=chart({title:'Counts N(T_w) vs Poisson(λT_w)',xmin:lo-.7,xmax:hiC+.7,ymin:0,ymax:ymC,xl:'N(T_w)',yl:'probability',legend:[{name:'simulated',color:COL.light,box:true},{name:'Poisson pmf',color:COL.red,dot:true}]},
+    (X,Y)=>pts.map(n=>`<rect x="${X(n-.4).toFixed(1)}" y="${Y(emp[n]/R).toFixed(1)}" width="${(X(n+.4)-X(n-.4)).toFixed(1)}" height="${Math.max(0,Y(0)-Y(emp[n]/R)).toFixed(1)}" fill="${COL.light}" fill-opacity=".85" stroke="${COL.sage}" stroke-width=".6"/>`).join('')+dots(pts.map(n=>[n,pm[n]]),X,Y,COL.red,3.2));
+  // --- uniformity of the arrival times inside the window
+  const NW=Math.min(win.length,200000),wsub=win.slice(0,NW),Du=ksStat(wsub,x=>Math.min(1,Math.max(0,x)));
+  addRow('Arrivals inside [0, T<sub>w</sub>], rescaled by T<sub>w</sub>: KS vs U(0,1)',`D = ${g(Du,3)} (n = ${NW})`,'0 (conditional uniformity)',okTxt(ksP(Du,NW)));
+  const hbu=histBins(wsub,0,1,25);
+  $('figUni').innerHTML=chart({title:'Arrival times in the window, divided by T_w',xmin:0,xmax:1,ymin:0,ymax:Math.max(1.5,...hbu.map(b=>b[2]))*1.05,xl:'t / T_w',yl:'density',legend:[{name:'simulated',color:COL.light,box:true},{name:'uniform density 1',color:COL.red,line:true}]},
+    (X,Y)=>bars(hbu,X,Y)+poly([[0,1],[1,1]],X,Y,COL.red,2.2));
+  $('capPoi').innerHTML=`Figure 1 (λ = ${lam}, window ${Tw}, ${R} realizations of K = ${K} arrivals, seed ${getSeed()}). Top: sample paths. Then interarrival times against the exponential density and Q–Q plot, arrival times S<sub>1</sub>, S<sub>3</sub>, S<sub>10</sub> against the Gamma densities (the shape moves from the decreasing exponential to a bell as k grows, since S<sub>k</sub> is a sum of k i.i.d. terms), the counts in the window against the Poisson probabilities, and the arrivals inside the window, pooled over realizations, which are uniform. With so many tests, an occasional p-value below 0.05 (and in rare cases below 0.01) is expected even when the theory is exact.`;
+  $('tabPoi').innerHTML=`<table><tr><th>Quantity</th><th>Simulation</th><th>Theory</th><th>Test</th></tr>${res.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table>`;
+}
+function runSlots(){
+  rand=mulberry32(getSeed()+5);const lam=clampN('lam',.1,20,2),n=200000,dl=[.5,.2,.1,.05,.02,.01],ks=[];
+  dl.forEach(ld=>{const p=ld,del=ld/lam,arr=new Float64Array(n),lq=Math.log(1-p);for(let i=0;i<n;i++){const G=Math.max(1,Math.ceil(Math.log(1-rand())/lq));arr[i]=del*G;}
+    ks.push(ksStat(arr,x=>1-Math.exp(-lam*x)));});
+  const lx=dl.map(v=>Math.log10(v)),noise=1.36/Math.sqrt(n),ly=ks.map(Math.log10),y0=Math.floor(Math.min(...ly,Math.log10(noise))),y1=Math.ceil(Math.max(...ly));
+  $('figSlots').innerHTML=chart({w:760,h:320,l:62,title:'Bernoulli slots: Kolmogorov distance of the interarrival times from Exp(λ)',xmin:Math.min(...lx)-.1,xmax:Math.max(...lx)+.1,ymin:y0-.1,ymax:y1+.1,xticks:lx,xfmt:v=>g(Math.pow(10,v),2),yticks:Array.from({length:y1-y0+1},(_,i)=>y0+i),yfmt:pow10,xl:'slot length times λ (= probability p of an arrival per slot)',yl:'sup |F − F_exp|',
+    legend:[{name:'simulation',color:COL.violet,dot:true},{name:'1 − e^(−p) ≈ p (slope 1)',color:COL.sage,line:true,dash:true},{name:'noise level 1.36/√n',color:COL.red,line:true,dash:true}]},
+    (X,Y)=>poly(lx.map(v=>[v,Math.log10(1-Math.exp(-Math.pow(10,v)))]),X,Y,COL.sage,1.6,'stroke-dasharray="5 4"')+`<line x1="0" x2="900" y1="${Y(Math.log10(noise)).toFixed(1)}" y2="${Y(Math.log10(noise)).toFixed(1)}" stroke="${COL.red}" stroke-dasharray="5 4" stroke-width="1.6"/>`+poly(lx.map((v,i)=>[v,ly[i]]),X,Y,COL.violet,1.6)+dots(lx.map((v,i)=>[v,ly[i]]),X,Y,COL.violet));
+  $('capSlots').innerHTML=`Figure 2 (λ = ${lam}, n = 200,000 interarrival times for each slot length, seed ${getSeed()}). Distances: ${dl.map((d,i)=>`p = ${d}: ${g(ks[i],3)}`).join('; ')}. The distance is almost exactly 1 − e<sup>−p</sup> ≈ p: just before the end of the first slot the geometric distribution function is still 0 while the exponential one is already 1 − e<sup>−p</sup>. It therefore goes to 0 linearly in δ (slope 1 in the log-log plot) and is always above the sampling noise in the range shown: the discrete-slot process converges to the Poisson process as δ → 0.`;
+}
+
+// ============ EXERCISE 2 ============
+function gaussSolve(A,B){ // inverse of A (p×p) by Gauss-Jordan; returns inverse
+  const p=A.length,M=A.map((r,i)=>[...r,...Array.from({length:p},(_,j)=>i===j?1:0)]);
+  for(let c=0;c<p;c++){let piv=c;for(let r=c+1;r<p;r++)if(Math.abs(M[r][c])>Math.abs(M[piv][c]))piv=r;[M[c],M[piv]]=[M[piv],M[c]];const d=M[c][c];for(let j=0;j<2*p;j++)M[c][j]/=d;
+    for(let r=0;r<p;r++)if(r!==c){const f=M[r][c];if(f!==0)for(let j=0;j<2*p;j++)M[r][j]-=f*M[c][j];}}
+  return M.map(r=>r.slice(p));
+}
+function fitPoly(x,y,deg){
+  const n=x.length,m=mean(x);let s=0;for(const v of x)s=Math.max(s,Math.abs(v-m));if(s===0)s=1;const u=x.map(v=>(v-m)/s),p=deg+1;
+  const XtX=Array.from({length:p},()=>new Array(p).fill(0)),Xty=new Array(p).fill(0);
+  for(let i=0;i<n;i++){const row=[];let q=1;for(let j=0;j<p;j++){row.push(q);q*=u[i];}for(let a=0;a<p;a++){Xty[a]+=row[a]*y[i];for(let b=0;b<p;b++)XtX[a][b]+=row[a]*row[b];}}
+  const inv=gaussSolve(XtX),beta=inv.map(r=>r.reduce((a,v,j)=>a+v*Xty[j],0));
+  const pred=v=>{const t=(v-m)/s;let q=1,sum=0;for(let j=0;j<p;j++){sum+=beta[j]*q;q*=t;}return sum;};
+  const yhat=x.map(pred),ybar=mean(y);let sse=0,sst=0;for(let i=0;i<n;i++){sse+=(y[i]-yhat[i])**2;sst+=(y[i]-ybar)**2;}
+  const r2=sst>0?1-sse/sst:1,adj=1-(1-r2)*(n-1)/(n-deg-1);
+  return{deg,beta,inv,m,s,pred,yhat,sse,sst,r2,adj,n,df:n-p};
+}
+function toX(f){ // coefficients in the x basis and their standard errors, for deg 1 or 2
+  const {beta,inv,m,s,sse,df}=f,sig2=sse/Math.max(1,df);
+  let J;if(f.deg===1)J=[[1,-m/s],[0,1/s]];else J=[[1,-m/s,m*m/(s*s)],[0,1/s,-2*m/(s*s)],[0,0,1/(s*s)]];
+  const co=J.map(r=>r.reduce((a,v,j)=>a+v*beta[j],0));
+  const cov=J.map((r,i)=>J.map((q,k)=>{let t=0;for(let a=0;a<r.length;a++)for(let b=0;b<q.length;b++)t+=r[a]*inv[a][b]*q[b];return t*sig2;}));
+  return co.map((c,i)=>({c,se:Math.sqrt(cov[i][i])}));
+}
+function pearson(a,b){const ma=mean(a),mb=mean(b);let sab=0,saa=0,sbb=0;for(let i=0;i<a.length;i++){const x=a[i]-ma,y=b[i]-mb;sab+=x*y;saa+=x*x;sbb+=y*y;}return sab/Math.sqrt(saa*sbb);}
+const ANSX=[10,8,13,9,11,14,6,4,12,7,5],ANSY1=[8.04,6.95,7.58,8.81,8.33,9.96,7.24,4.26,10.84,4.82,5.68],ANSY2=[9.14,8.14,8.74,8.77,9.26,8.10,6.13,3.10,9.13,7.26,4.74];
+function scenData(scn,n,noise,rng){if(scn==='ans1')return{x:ANSX.slice(),y:ANSY1.slice()};if(scn==='ans2')return{x:ANSX.slice(),y:ANSY2.slice()};return genData(scn,n,noise,rng);}
+function genData(scn,n,noise,rng){
+  const x=[],y=[];rand=rng;
+  for(let i=0;i<n;i++){let xi,yi;
+    if(scn==='quad'){xi=6*rand();yi=2+1.5*xi-.4*xi*xi;}
+    else if(scn==='line'){xi=6*rand();yi=1+2*xi;}
+    else if(scn==='even'){xi=-3+6*i/(n-1);yi=xi*xi;}
+    else {xi=-3+6*i/(n-1);yi=xi*xi*xi/3;}
+    x.push(xi);y.push(yi+noise*randn());}
+  return{x,y};
+}
+function analyzeReg(x,y){
+  const n=x.length,f1=fitPoly(x,y,1),f2=fitPoly(x,y,2),r=pearson(x,y),z=x.map(v=>v*v),
+    ey=(()=>{const f=fitPoly(x,y,1);return y.map((v,i)=>v-f.yhat[i]);})(),ez=(()=>{const f=fitPoly(x,z,1);return z.map((v,i)=>v-f.yhat[i]);})();
+  const pr=pearson(ey,ez),F=((f1.sse-f2.sse)/1)/(f2.sse/Math.max(1,n-3)),pF=fSF(F,1,n-3),rxz=pearson(x,z);
+  return{n,f1,f2,r,r2:r*r,pr,F,pF,rxz,ident:(1-r*r)*(1-pr*pr),co1:toX(f1),co2:toX(f2),corYyhat:pearson(y,f2.yhat)};
+}
+let regLast=null;
+function runReg(){
+  const scn=$('scn').value;$('customBox').style.display=scn==='custom'?'block':'none';
+  let n=Math.round(clampN('rn',8,500,40)),noise=clampN('rnoise',0,20,.8),x,y;
+  if(scn==='custom'){const rows=$('customText').value.split(/\r?\n/).map(l=>l.split(/[,;\t ]+/).map(Number).filter(v=>isFinite(v))).filter(r=>r.length>=2);
+    if(rows.length<8){$('regOut').innerHTML='<p class="warn">Paste at least 8 numeric pairs "x, y".</p>';$('figFit').innerHTML=$('figRes').innerHTML=$('figDeg').innerHTML=$('figR2').innerHTML='';$('capReg').innerHTML='';scenTable();return;}
+    x=rows.map(r=>r[0]);y=rows.map(r=>r[1]);n=x.length;}
+  else{const d=scenData(scn,n,noise,mulberry32(getSeed()+6));x=d.x;y=d.y;n=x.length;}
+  const A=analyzeReg(x,y);regLast=A;const{f1,f2}=A;
+  const xmin=Math.min(...x),xmax=Math.max(...x),pad=.06*(xmax-xmin),grid=Array.from({length:121},(_,i)=>xmin-pad+(xmax-xmin+2*pad)*i/120),
+    ymn=Math.min(...y),ymx=Math.max(...y),yp=.08*(ymx-ymn||1);
+  $('figFit').innerHTML=chart({w:520,h:340,title:'Data, least-squares line and parabola',xmin:xmin-pad,xmax:xmax+pad,ymin:ymn-yp,ymax:ymx+yp,xl:'x',yl:'y',legend:[{name:'data',color:COL.muted,dot:true},{name:`line, R² = ${A.f1.r2.toFixed(3)}`,color:COL.red,line:true},{name:`parabola, R² = ${A.f2.r2.toFixed(3)}`,color:COL.sage,line:true}]},
+    (X,Y)=>dots(x.map((v,i)=>[v,y[i]]),X,Y,COL.muted,2.8)+poly(grid.map(v=>[v,f1.pred(v)]),X,Y,COL.red,2)+poly(grid.map(v=>[v,f2.pred(v)]),X,Y,COL.sage,2.4));
+  const r1=y.map((v,i)=>v-f1.yhat[i]),r2=y.map((v,i)=>v-f2.yhat[i]),rm=Math.max(...r1.map(Math.abs),...r2.map(Math.abs),1e-9)*1.15;
+  $('figRes').innerHTML=chart({w:520,h:340,title:'Residuals against x',xmin:xmin-pad,xmax:xmax+pad,ymin:-rm,ymax:rm,xl:'x',yl:'residual',legend:[{name:'line',color:COL.red,dot:true},{name:'parabola',color:COL.sage,dot:true}]},
+    (X,Y)=>`<line x1="0" x2="900" y1="${Y(0)}" y2="${Y(0)}" stroke="${COL.muted}" stroke-dasharray="4 3"/>`+dots(x.map((v,i)=>[v,r1[i]]),X,Y,COL.red,3)+dots(x.map((v,i)=>[v,r2[i]]),X,Y,COL.sage,3));
+  const maxDeg=Math.min(6,n-2),degs=[];for(let d=1;d<=maxDeg;d++)degs.push(fitPoly(x,y,d));
+  $('figDeg').innerHTML=chart({w:520,h:320,title:'R² and adjusted R² against the degree of the polynomial',xmin:.7,xmax:maxDeg+.3,ymin:Math.min(0,...degs.map(f=>f.adj))-.05,ymax:1.03,xticks:degs.map(f=>f.deg),xl:'degree',yl:'R²',legend:[{name:'R² (never decreases)',color:COL.violet,dot:true},{name:'adjusted R²',color:COL.sage,dot:true}]},
+    (X,Y)=>poly(degs.map(f=>[f.deg,f.r2]),X,Y,COL.violet,1.8)+dots(degs.map(f=>[f.deg,f.r2]),X,Y,COL.violet,4)+poly(degs.map(f=>[f.deg,f.adj]),X,Y,COL.sage,1.8)+dots(degs.map(f=>[f.deg,f.adj]),X,Y,COL.sage,4));
+  const bv=[['r² (Pearson)',A.r2,COL.ocra],['R² line',f1.r2,COL.red],['R² parabola',f2.r2,COL.sage],['adj. R² parabola',f2.adj,COL.light]];
+  $('figR2').innerHTML=chart({w:520,h:320,title:'Comparison of the coefficients',xmin:0,xmax:4,ymin:Math.min(0,f2.adj)-.02,ymax:1.05,xticks:[],xl:'',yl:'value',legend:[]},
+    (X,Y)=>bv.map((b,i)=>`<rect x="${X(i+.15).toFixed(1)}" y="${Y(Math.max(0,b[1])).toFixed(1)}" width="${(X(.7)-X(0)).toFixed(1)}" height="${Math.abs(Y(0)-Y(b[1])).toFixed(1)}" fill="${b[2]}" opacity=".85"/>`+TX(X(i+.5),Y(Math.max(0,b[1]))-6,b[1].toFixed(3),{fill:COL.ink,size:12})+TX(X(i+.5),Y(Math.min(0,Math.min(...bv.map(q=>q[1]),0)))+16,b[0],{size:10.5,fill:COL.ink})).join(''));
+  const c=A.co2[2],sig=Math.abs(c.c/c.se),fmt=(o)=>`${g(o.c,4)} (SE ${g(o.se,3)})`;
+  $('regOut').innerHTML=`<table class="num"><tr><th>Quantity</th><th>Line ŷ = a + bx</th><th>Parabola ŷ = a + bx + cx²</th></tr>
+  <tr><td>a</td><td>${fmt(A.co1[0])}</td><td>${fmt(A.co2[0])}</td></tr><tr><td>b</td><td>${fmt(A.co1[1])}</td><td>${fmt(A.co2[1])}</td></tr><tr><td>c</td><td>-</td><td>${fmt(A.co2[2])}</td></tr>
+  <tr><td>SSE</td><td>${g(f1.sse,5)}</td><td>${g(f2.sse,5)}</td></tr><tr><td>R² = 1 − SSE/SST</td><td><b>${f1.r2.toFixed(5)}</b></td><td><b>${f2.r2.toFixed(5)}</b></td></tr>
+  <tr><td>adjusted R²</td><td>${f1.adj.toFixed(5)}</td><td>${f2.adj.toFixed(5)}</td></tr></table>
+  <div class="summary"><b>Pearson r (x, y)</b> = ${A.r.toFixed(5)}, <b>r²</b> = ${A.r2.toFixed(5)}. For the line R² − r² = ${(f1.r2-A.r2).toExponential(1)} (zero up to rounding, property (c)). For the parabola R² − r² = ${(f2.r2-A.r2).toFixed(5)} ≥ 0 (property (d)), and R² = corr(y, ŷ)² = ${(A.corYyhat**2).toFixed(5)} (property (b)).<br>
+  <b>Identity (e):</b> partial correlation r<sub>yz·x</sub> = ${A.pr.toFixed(5)} (z = x²); (1 − r²)(1 − r<sub>yz·x</sub>²) = ${A.ident.toFixed(5)} = 1 − R²<sub>parabola</sub> = ${(1-f2.r2).toFixed(5)}.<br>
+  <b>Test of the quadratic term:</b> ĉ = ${g(c.c,4)}, t = ${g(c.c/c.se,3)}, F(1, ${A.n-3}) = ${g(A.F,4)} = t², p = ${fmtP(A.pF)} → ${A.pF<.01?'<span class="ok">the curvature is significant</span>':A.pF<.05?'<span class="ok">the curvature is significant at 5%</span>':'<span class="no">the quadratic term is not significant (R² and r² almost coincide)</span>'}.<br>
+  <b>Collinearity:</b> corr(x, x²) = ${A.rxz.toFixed(3)} (variance inflation factor of the uncentered x and x²: ${g(1/(1-A.rxz**2),3)}).</div>`;
+  $('capReg').innerHTML=`Figure 3 (${scn==='custom'?'user data':'scenario "'+$('scn').selectedOptions[0].text.split(' (')[0]+'"'}, n = ${n}${(scn==='custom'||scn==='ans1'||scn==='ans2')?'':`, noise sd ${noise}, seed ${getSeed()}`}). Top left: the fits; top right: the residuals of the line show a systematic pattern when the parabola is needed; bottom left: R² grows with the degree by construction, the adjusted R² does not; bottom right: r², R² of the line (equal to r²), R² and adjusted R² of the parabola.`;
+  scenTable();
+}
+function scenTable(){
+  const n=Math.round(clampN('rn',8,500,40)),noise=clampN('rnoise',0,20,.8),rows=[['quad','Parabola + noise'],['line','Straight line + noise'],['even','Even function, symmetric design'],['odd','Odd function, symmetric design'],['ans1','Anscombe I (Homework 3)'],['ans2','Anscombe II (Homework 3)']];
+  let tb='<table class="num"><tr><th>Scenario</th><th>r</th><th>r²</th><th>R² line</th><th>R² parabola</th><th>ĉ</th><th>p of the quadratic term</th><th>R² parabola = r²?</th></tr>';
+  rows.forEach(([k,name],i)=>{const d=scenData(k,n,noise,mulberry32(getSeed()+10+i)),A=analyzeReg(d.x,d.y),c=A.co2[2].c,same=Math.abs(A.f2.r2-A.r2)<1e-3*Math.max(1,A.r2);
+    tb+=`<tr><td>${name}</td><td>${A.r.toFixed(4)}</td><td>${A.r2.toFixed(4)}</td><td>${A.f1.r2.toFixed(4)}</td><td>${A.f2.r2.toFixed(4)}</td><td>${g(c,3)}</td><td>${fmtP(A.pF)}</td><td>${same?'<span class="ok">yes (to 3 digits)</span>':'<span class="no">no</span>'}</td></tr>`;});
+  $('tabScn').innerHTML=tb+'</table><p class="small">The same n and noise as above for the simulated scenarios; with noise 0 the odd-function case gives ĉ = 0 up to rounding and R² parabola = r² exactly; with noise ĉ is small but not zero, and the two values are close but not identical.</p>';
+}
+
+// ============ EXERCISE 1.B ============
+function runIneq(){
+  rand=mulberry32(getSeed()+7);const d=Math.round(clampN('hd',2,200,5)),p=clampN('hp',1.1,20,3),T=Math.round(clampN('ht',100,100000,20000)),q=p/(p-1);
+  let maxCS=0,maxHo=0;const cs=[],ho=[];
+  for(let t=0;t<T;t++){const x=[],y=[];let xy=0,nx=0,ny=0,sa=0,xp=0,yq=0;
+    for(let i=0;i<d;i++){const a=randn(),b=randn();x.push(a);y.push(b);xy+=a*b;nx+=a*a;ny+=b*b;sa+=Math.abs(a*b);xp+=Math.pow(Math.abs(a),p);yq+=Math.pow(Math.abs(b),q);}
+    const rc=Math.abs(xy)/Math.sqrt(nx*ny),rh=sa/(Math.pow(xp,1/p)*Math.pow(yq,1/q));cs.push(rc);ho.push(rh);maxCS=Math.max(maxCS,rc);maxHo=Math.max(maxHo,rh);}
+  const mk=(arr,title,xl)=>{const hb=histBins(arr,0,1,40),dm=Math.max(...hb.map(b=>b[2]));return chart({title,xmin:0,xmax:1.05,ymin:0,ymax:dm*1.12,xl,yl:'density',legend:[{name:'random pairs',color:COL.light,box:true},{name:'bound 1',color:COL.red,line:true,dash:true}]},(X,Y)=>bars(hb,X,Y)+`<line x1="${X(1)}" x2="${X(1)}" y1="${Y(0)}" y2="${Y(dm*1.12)}" stroke="${COL.red}" stroke-width="2" stroke-dasharray="5 4"/>`);};
+  $('figCS').innerHTML=mk(cs,'Cauchy–Schwarz: |x·y| / (‖x‖‖y‖)','ratio (= |cos θ|)');
+  $('figHo').innerHTML=mk(ho,`Hölder (p = ${g(p,3)}, q = ${g(q,3)}): Σ|xᵢyᵢ| / (‖x‖_p ‖y‖_q)`,'ratio');
+  // equality cases
+  const x=Array.from({length:d},()=>randn()),c=-2.5,y=x.map(v=>c*v);const nx=Math.sqrt(x.reduce((a,v)=>a+v*v,0)),ny=Math.sqrt(y.reduce((a,v)=>a+v*v,0)),dot=x.reduce((a,v,i)=>a+v*y[i],0);
+  const yh=x.map(v=>Math.sign(v)*Math.pow(Math.abs(v),p-1)),sa=x.reduce((a,v,i)=>a+Math.abs(v*yh[i]),0),np=Math.pow(x.reduce((a,v)=>a+Math.pow(Math.abs(v),p),0),1/p),nq=Math.pow(yh.reduce((a,v)=>a+Math.pow(Math.abs(v),q),0),1/q);
+  // sample correlation of random data is within [-1,1]
+  let maxR=0;for(let t=0;t<2000;t++){const a=[],b=[];for(let i=0;i<Math.max(d,3);i++){a.push(randn());b.push(.6*a[i]+randn());}maxR=Math.max(maxR,Math.abs(pearson(a,b)));}
+  $('ineqOut').innerHTML=`<b>Random Gaussian pairs in ℝ<sup>${d}</sup> (${T} draws, seed ${getSeed()}):</b> the largest Cauchy–Schwarz ratio observed is ${maxCS.toFixed(5)} and the largest Hölder ratio (p = ${g(p,3)}) is ${maxHo.toFixed(5)}, both ≤ 1 (the distribution of the ratio concentrates near 0 as d grows, since random directions are nearly orthogonal; for d = 2 it is spread over [0, 1]).<br>
+  <b>Equality case, Cauchy–Schwarz:</b> y = ${c}·x gives |x·y| = ${Math.abs(dot).toFixed(6)} and ‖x‖‖y‖ = ${(nx*ny).toFixed(6)}: ratio ${(Math.abs(dot)/(nx*ny)).toFixed(10)}.<br>
+  <b>Equality case, Hölder:</b> y<sub>i</sub> = sign(x<sub>i</sub>)|x<sub>i</sub>|<sup>p−1</sup> (so that |y<sub>i</sub>|<sup>q</sup> = |x<sub>i</sub>|<sup>p</sup>) gives Σ|x<sub>i</sub>y<sub>i</sub>| = ${sa.toFixed(6)} and ‖x‖<sub>p</sub>‖y‖<sub>q</sub> = ${(np*nq).toFixed(6)}: ratio ${(sa/(np*nq)).toFixed(10)}.<br>
+  <b>Pearson's coefficient:</b> over 2000 random data sets of n = ${Math.max(d,3)} points the largest |r| observed is ${maxR.toFixed(5)}, always ≤ 1 as the inequality implies (applied to the centered vectors).`;
+}
+
+function runAll(){runPoisson();runSlots();runReg();runIneq();}
+runAll();
+</script>
+</body>
+</html>
