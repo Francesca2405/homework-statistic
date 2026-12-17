@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homework 11 - GBM, Ornstein–Uhlenbeck, Multinomial Limit &amp; Inequalities</title>
+<style>
+body{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif;line-height:1.65;color:#3d4a3e;max-width:1150px;margin:0 auto;padding:40px 30px;background:#FAF6F0}
+.nav-btn{text-decoration:none;color:#4a5c4d;font-weight:bold;border:2px solid #a3b899;padding:8px 18px;border-radius:12px;background:#FFFDF9;display:inline-block;margin-bottom:20px}
+.nav-btn:hover{background:#728c75;color:#FFFDF9;border-color:#728c75}
+a{color:#4a5c4d}
+h1{text-align:center;color:#4a5c4d;margin-bottom:5px;font-weight:normal}
+.subtitle{text-align:center;color:#728c75;font-style:italic;margin-bottom:40px}
+h2{color:#4a5c4d;border-bottom:2px solid #dcd4c4;padding-bottom:6px;margin-top:55px;font-weight:normal}
+h4{color:#5c705e;margin-bottom:6px;margin-top:22px;font-size:1.08em}
+.report-section{background:#EDF3EC;padding:28px 32px;border-radius:16px;border:1px solid #d2ded0;margin-top:25px}
+.report-section h3{color:#4a5c4d;margin-top:0;border-bottom:1px solid #c0ccbe;padding-bottom:8px}
+.report-section p,.report-section li{text-align:justify}
+.proof{background:#FFFDF9;border-left:4px solid #a3b899;padding:6px 18px;border-radius:0 12px 12px 0;margin:12px 0}
+.proof p,.proof li{text-align:justify}
+.math-block{background:#FFFDF9;padding:12px 16px;border:1px dashed #c0ccbe;border-radius:12px;text-align:center;font-style:italic;font-size:1.06em;margin:12px 0;color:#3d4a3e;overflow-x:auto}
+.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 3px}
+.frac>span{display:block;padding:0 4px;line-height:1.35}
+.frac>span:first-child{border-bottom:1px solid #4a5c4d}
+.box{background:#FFFDF9;padding:24px;border:1px solid #e0dacf;border-radius:16px;margin-top:25px;box-shadow:0 6px 15px rgba(114,140,117,.04)}
+.controls-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:16px}
+.control-panel{background:#F8F5EE;padding:14px;border-radius:12px;border:1px solid #e6dfd3}
+.control-panel label{display:block;font-weight:bold;font-size:.88em;color:#5c705e;margin-bottom:6px}
+.control-panel select,.control-panel input{width:100%;padding:8px;border-radius:6px;border:1px solid #c0ccbe;font-family:inherit;font-size:14px;box-sizing:border-box}
+button.action-btn{width:100%;padding:13px;font-size:15px;background:#728c75;color:#FFFDF9;border:none;border-radius:10px;cursor:pointer;font-weight:bold;transition:.25s}
+button.action-btn:hover{background:#4a5c4d}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px;margin-top:16px}
+.fig{background:#FFFDF9;border:1px solid #e0dacf;border-radius:14px;padding:10px}
+.fig svg{width:100%;height:auto;display:block}
+.caption{font-size:.88em;color:#5c705e;font-style:italic;margin:8px 2px 0}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.9em;display:block;overflow-x:auto}
+th,td{border:1px solid #d2ded0;padding:7px 11px;text-align:left;vertical-align:top}
+.num td,.num th{text-align:right;white-space:nowrap}.num td:first-child,.num th:first-child{text-align:left}
+th{background:#dfe9dc;color:#4a5c4d}
+.ok{color:#3f7a4b;font-weight:bold}.no{color:#c8503c;font-weight:bold}
+.highlight{color:#e06651;font-weight:bold}
+.summary{margin-top:12px;font-size:.95em;background:#F8F5EE;padding:14px;border-radius:10px;border:1px solid #e6dfd3}
+.small{font-size:.88em;color:#5c705e}
+</style>
+</head>
+<body>
+<a href="index.html" class="nav-btn">← Back to Home</a>
+<h1>Homework 11: Diffusion Processes, Poisson Limit &amp; Tail Inequalities</h1>
+<div class="subtitle">Geometric Brownian Motion, Ornstein–Uhlenbeck mean reversion, Multinomial → Poisson convergence, and Markov/Chebyshev proofs</div>
+
+<div class="box" style="margin-top:0">
+<div class="controls-grid" style="margin-bottom:0"><div class="control-panel"><label>Random seed (all simulations of the page)</label><input type="number" id="seed" value="2026" onchange="runAll()"></div></div>
+</div>
+
+<!-- ========================================================= -->
+<!-- EXERCISE 1: GBM vs ORNSTEIN-UHLENBECK                     -->
+<!-- ========================================================= -->
+<h2>Exercise 1. Geometric Brownian Motion &amp; Ornstein–Uhlenbeck Processes</h2>
+
+<div class="report-section">
+<h3>Stochastic Differential Equations and Exact Solutions</h3>
+<p>Starting from a standard Brownian motion <em>W<sub>t</sub></em> (with <em>W<sub>0</sub> = 0</em>, independent Gaussian increments <em>W<sub>t+Δt</sub> − W<sub>t</sub> ~ N(0, Δt)</em>), we examine two foundational continuous-time stochastic processes with distinct drift and mean-reversion behaviors.</p>
+
+<h4>1. Geometric Brownian Motion (GBM)</h4>
+<div class="math-block">dS<sub>t</sub> = μ S<sub>t</sub> dt + σ S<sub>t</sub> dW<sub>t</sub>, &nbsp;&nbsp; S<sub>0</sub> &gt; 0</div>
+<div class="proof">
+<p><b>Exact solution (Itô's lemma).</b> Apply Itô's lemma to <em>f(s) = ln s</em>, where <em>f′(s) = 1/s</em> and <em>f″(s) = −1/s²</em>:</p>
+<div class="math-block">d(ln S<sub>t</sub>) = <span class="frac"><span>1</span><span>S<sub>t</sub></span></span> dS<sub>t</sub> + <span class="frac"><span>1</span><span>2</span></span>(−<span class="frac"><span>1</span><span>S<sub>t</sub>²</span></span>)(dS<sub>t</sub>)² = (μ − <span class="frac"><span>σ²</span><span>2</span></span>) dt + σ dW<sub>t</sub></div>
+<p>Integrating from <em>0</em> to <em>t</em> yields the exact closed-form solution:</p>
+<div class="math-block">S<sub>t</sub> = S<sub>0</sub> exp( (μ − <span class="frac"><span>σ²</span><span>2</span></span>) t + σ W<sub>t</sub> )</div>
+<p>Because the exponent is Gaussian, <b><em>S<sub>t</sub></em> is strictly positive and lognormally distributed</b> for all <em>t &gt; 0</em>. Its mean is <em>E[S<sub>t</sub>] = S<sub>0</sub> e<sup>μt</sup></em> and its variance is <em>Var(S<sub>t</sub>) = S<sub>0</sub>² e<sup>2μt</sup> (e<sup>σ²t</sup> − 1)</em>, which grows exponentially with <em>t</em> (non-stationary). The Itô correction <em>−σ²/2</em> shifts the median trajectory <em>S<sub>0</sub> e<sup>(μ−σ²/2)t</sup></em> below the mean due to right-skewness.</p>
+</div>
+
+<h4>2. Ornstein–Uhlenbeck (OU) Mean-Reverting Process</h4>
+<div class="math-block">dX<sub>t</sub> = κ (θ − X<sub>t</sub>) dt + σ<sub>OU</sub> dW<sub>t</sub>, &nbsp;&nbsp; κ &gt; 0</div>
+<div class="proof">
+<p><b>Exact solution (integrating factor).</b> Multiply by <em>e<sup>κt</sup></em> and apply Itô's product rule to <em>e<sup>κt</sup>(X<sub>t</sub> − θ)</em>:</p>
+<div class="math-block">d(e<sup>κt</sup>(X<sub>t</sub> − θ)) = e<sup>κt</sup> σ<sub>OU</sub> dW<sub>t</sub> &nbsp;⇒&nbsp; X<sub>t</sub> = θ + (X<sub>0</sub> − θ) e<sup>−κt</sup> + σ<sub>OU</sub> ∫<sub>0</sub><sup>t</sup> e<sup>−κ(t−s)</sup> dW<sub>s</sub></div>
+<p>For each fixed <em>t</em>, the stochastic integral is Gaussian, so <b><em>X<sub>t</sub></em> is normally distributed</b> with:</p>
+<div class="math-block">E[X<sub>t</sub>] = θ + (X<sub>0</sub> − θ) e<sup>−κt</sup>, &nbsp;&nbsp; Var(X<sub>t</sub>) = <span class="frac"><span>σ<sub>OU</sub>²</span><span>2κ</span></span> (1 − e<sup>−2κt</sup>)</div>
+<p>As <em>t → ∞</em>, the initial value <em>X<sub>0</sub></em> decays exponentially and the process converges in distribution to a <b>stationary Gaussian law</b> <em>N(θ, σ<sub>OU</sub>² / (2κ))</em>. Exact simulation on a step <em>Δt</em> uses:</p>
+<div class="math-block">X<sub>t+Δt</sub> = θ + (X<sub>t</sub> − θ) e<sup>−κΔt</sup> + σ<sub>OU</sub> √( <span class="frac"><span>1 − e<sup>−2κΔt</sup></span><span>2κ</span></span> ) Z, &nbsp; Z ~ N(0, 1)</div>
+</div>
+
+<table>
+<tr><th>Property</th><th>Geometric Brownian Motion (GBM)</th><th>Ornstein–Uhlenbeck (OU)</th></tr>
+<tr><td><b>State space</b></td><td>Strictly positive (0, +∞)</td><td>Entire real line (−∞, +∞)</td></tr>
+<tr><td><b>Marginal law at time t</b></td><td>Lognormal (right-skewed)</td><td>Normal (symmetric)</td></tr>
+<tr><td><b>Long-run behavior (t → ∞)</b></td><td>Non-stationary; variance grows exponentially</td><td>Stationary; mean-reverts to θ with variance σ<sub>OU</sub>²/(2κ)</td></tr>
+<tr><td><b>Typical applications</b></td><td>Asset prices (Black–Scholes), multiplicative growth</td><td>Interest rates (Vasicek), mean-reverting spreads/damping</td></tr>
+</table>
+</div>
+
+<div class="box">
+<h4 style="margin-top:0">Interactive Comparison: Exact GBM vs. OU Trajectories</h4>
+<p>Both processes share the <b>exact same Brownian increments <em>Z<sub>i</sub></em></b> along each path so you can directly contrast multiplicative exponential growth against mean-reverting dynamics. Terminal distributions over <em>R</em> paths are checked against theory with Kolmogorov–Smirnov tests.</p>
+<div class="controls-grid">
+<div class="control-panel"><label>Initial value S<sub>0</sub> = X<sub>0</sub></label><input type="number" id="s0" min="0.5" max="100" step="0.5" value="10" onchange="runSDE()"></div>
+<div class="control-panel"><label>Horizon T</label><input type="number" id="sT" min="0.5" max="20" step="0.5" value="5" onchange="runSDE()"></div>
+<div class="control-panel"><label>GBM drift μ</label><input type="number" id="gMu" min="-0.5" max="1" step="0.05" value="0.1" onchange="runSDE()"></div>
+<div class="control-panel"><label>GBM volatility σ</label><input type="number" id="gSig" min="0.01" max="1.5" step="0.05" value="0.3" onchange="runSDE()"></div>
+<div class="control-panel"><label>OU reversion speed κ</label><input type="number" id="ouK" min="0.05" max="5" step="0.05" value="0.8" onchange="runSDE()"></div>
+<div class="control-panel"><label>OU long-term mean θ</label><input type="number" id="ouTh" min="-20" max="100" step="0.5" value="10" onchange="runSDE()"></div>
+<div class="control-panel"><label>OU volatility σ<sub>OU</sub></label><input type="number" id="ouSig" min="0.1" max="20" step="0.2" value="2.5" onchange="runSDE()"></div>
+<div class="control-panel"><label>Paths R (terminal stats)</label><input type="number" id="sR" min="200" max="5000" step="200" value="2000" onchange="runSDE()"></div>
+</div>
+<button class="action-btn" onclick="runSDE()">Simulate GBM &amp; OU Processes</button>
+<div class="figrow"><div class="fig" id="figGBM"></div><div class="fig" id="figOU"></div></div>
+<div class="figrow"><div class="fig" id="figHistGBM"></div><div class="fig" id="figHistOU"></div></div>
+<p class="caption" id="capSDE"></p>
+<div id="tabSDE"></div>
+</div>
+
+<!-- ========================================================= -->
+<!-- EXERCISE 2: MULTINOMIAL -> POISSON LIMIT                  -->
+<!-- ========================================================= -->
+<h2>Exercise 2. Poisson as the Limit of the Multinomial Distribution</h2>
+
+<div class="report-section">
+<h3>Theorem and Proof</h3>
+<p><b>Theorem.</b> Let <em>(X<sub>1</sub><sup>(n)</sup>, &hellip;, X<sub>k</sub><sup>(n)</sup>, X<sub>0</sub><sup>(n)</sup>) ~ Multinomial(n; p<sub>1,n</sub>, &hellip;, p<sub>k,n</sub>, p<sub>0,n</sub>)</em>, where <em>k ≥ 1</em> is fixed, <em>p<sub>i,n</sub> = λ<sub>i</sub>/n</em> for fixed rates <em>λ<sub>i</sub> &gt; 0</em> (<em>i = 1, &hellip;, k</em>), and <em>p<sub>0,n</sub> = 1 − Λ/n</em> with <em>Λ = ∑<sub>i=1</sub><sup>k</sup> λ<sub>i</sub></em>. Then, as <em>n → ∞</em>, for any fixed non-negative integers <em>(x<sub>1</sub>, &hellip;, x<sub>k</sub>)</em>:</p>
+<div class="math-block">lim<sub>n→∞</sub> P(X<sub>1</sub><sup>(n)</sup> = x<sub>1</sub>, &hellip;, X<sub>k</sub><sup>(n)</sup> = x<sub>k</sub>) = ∏<sub>i=1</sub><sup>k</sup> e<sup>−λ<sub>i</sub></sup> <span class="frac"><span>λ<sub>i</sub><sup>x<sub>i</sub></sup></span><span>x<sub>i</sub>!</span></span></div>
+<p>That is, the components <em>X<sub>1</sub><sup>(n)</sup>, &hellip;, X<sub>k</sub><sup>(n)</sup></em> converge jointly in distribution to <b>independent</b> Poisson random variables <em>Poisson(λ<sub>1</sub>), &hellip;, Poisson(λ<sub>k</sub>)</em>.</p>
+
+<div class="proof">
+<p><b>Proof.</b> Let <em>s = ∑<sub>i=1</sub><sup>k</sup> x<sub>i</sub></em>. For <em>n ≥ max(s, Λ)</em>, the probability mass function is:</p>
+<div class="math-block">P(X<sub>1</sub><sup>(n)</sup> = x<sub>1</sub>, &hellip;, X<sub>k</sub><sup>(n)</sup> = x<sub>k</sub>) = <span class="frac"><span>n!</span><span>x<sub>1</sub>!⋯x<sub>k</sub>!(n − s)!</span></span> (∏<sub>i=1</sub><sup>k</sup> (<span class="frac"><span>λ<sub>i</sub></span><span>n</span></span>)<sup>x<sub>i</sub></sup>) (1 − <span class="frac"><span>Λ</span><span>n</span></span>)<sup>n − s</sup></div>
+<p>Rearranging the powers of <em>n</em> separates the expression into three factors:</p>
+<div class="math-block">= (∏<sub>i=1</sub><sup>k</sup> <span class="frac"><span>λ<sub>i</sub><sup>x<sub>i</sub></sup></span><span>x<sub>i</sub>!</span></span>) · <span class="frac"><span>n(n − 1)⋯(n − s + 1)</span><span>n<sup>s</sup></span></span> · (1 − <span class="frac"><span>Λ</span><span>n</span></span>)<sup>n</sup> · (1 − <span class="frac"><span>Λ</span><span>n</span></span>)<sup>−s</sup></div>
+<p>Taking the limit as <em>n → ∞</em> with <em>x<sub>1</sub>, &hellip;, x<sub>k</sub></em> (and hence <em>s</em>) fixed:</p>
+<ul>
+<li>The falling factorial ratio is a product of <em>s</em> factors <em>(1 − j/n)</em> for <em>j = 0, &hellip;, s−1</em>, so it converges to <b>1</b>.</li>
+<li>By the fundamental exponential limit, <em>(1 − Λ/n)<sup>n</sup> → e<sup>−Λ</sup> = ∏<sub>i=1</sub><sup>k</sup> e<sup>−λ<sub>i</sub></sup></em>.</li>
+<li>Finally, <em>(1 − Λ/n)<sup>−s</sup> → 1<sup>−s</sup> = 1</em>.</li>
+</ul>
+<p>Combining the three limits yields <em>∏<sub>i=1</sub><sup>k</sup> e<sup>−λ<sub>i</sub></sup> λ<sub>i</sub><sup>x<sub>i</sub></sup> / x<sub>i</sub>!</em>. Note that the finite-<em>n</em> negative dependence between categories (<em>Cov(X<sub>i</sub>, X<sub>j</sub>) = −λ<sub>i</sub>λ<sub>j</sub>/n</em>) vanishes as <em>n → ∞</em>, producing <b>asymptotic independence</b>. For <em>k = 1</em> this reduces to the classical Binomial → Poisson limit. ∎</p>
+</div>
+</div>
+
+<div class="box">
+<h4 style="margin-top:0">Numerical Verification: Multinomial → Independent Poissons</h4>
+<p>We fix <em>k = 2</em> rare categories with rates <em>λ<sub>1</sub></em> and <em>λ<sub>2</sub></em> (total <em>Λ = λ<sub>1</sub> + λ<sub>2</sub></em>) and compute the <b>exact</b> multinomial joint probabilities alongside the product Poisson limit across increasing <em>n</em>. The log-log plot tracks the total variation distance <em>d<sub>TV</sub> = ½ ∑|P<sub>Mult</sub> − P<sub>Pois</sub>|</em>, confirming the theoretical <em>O(1/n)</em> rate.</p>
+<div class="controls-grid">
+<div class="control-panel"><label>Rate λ<sub>1</sub></label><input type="number" id="mL1" min="0.2" max="10" step="0.2" value="1.5" onchange="runMulti()"></div>
+<div class="control-panel"><label>Rate λ<sub>2</sub></label><input type="number" id="mL2" min="0.2" max="10" step="0.2" value="2.5" onchange="runMulti()"></div>
+</div>
+<button class="action-btn" onclick="runMulti()" style="background:#e8b86b;color:#3d4a3e">Compute Multinomial → Poisson Convergence</button>
+<div class="figrow"><div class="fig" id="figMultiTV"></div><div class="fig" id="figMultiCov"></div></div>
+<p class="caption" id="capMulti"></p>
+<div id="tabMulti"></div>
+</div>
+
+<!-- ========================================================= -->
+<!-- EXERCISE 3: MARKOV & CHEBYSHEV INEQUALITIES               -->
+<!-- ========================================================= -->
+<h2>Exercise 3. Markov's and Chebyshev's Inequalities</h2>
+
+<div class="report-section">
+<h3>Statements and Proofs (Discrete &amp; Continuous)</h3>
+
+<h4>1. Markov's Inequality</h4>
+<p><b>Theorem.</b> Let <em>X ≥ 0</em> be a non-negative random variable with finite expectation <em>E[X]</em>. Then for every constant <em>a &gt; 0</em>:</p>
+<div class="math-block">P(X ≥ a) ≤ <span class="frac"><span>E[X]</span><span>a</span></span></div>
+<div class="proof">
+<p><b>Discrete proof.</b> Partition the sum into <em>x &lt; a</em> and <em>x ≥ a</em>. Since <em>x ≥ 0</em> and <em>p(x) ≥ 0</em>:</p>
+<div class="math-block">E[X] = ∑<sub>x &lt; a</sub> x p(x) + ∑<sub>x ≥ a</sub> x p(x) ≥ ∑<sub>x ≥ a</sub> x p(x) ≥ ∑<sub>x ≥ a</sub> a p(x) = a · P(X ≥ a)</div>
+<p>Dividing both sides by <em>a &gt; 0</em> gives <em>P(X ≥ a) ≤ E[X]/a</em>.</p>
+<p><b>Continuous extension.</b> For a non-negative continuous variable with density <em>f(x) ≥ 0</em> on <em>[0, ∞)</em>:</p>
+<div class="math-block">E[X] = ∫<sub>0</sub><sup>∞</sup> x f(x) dx = ∫<sub>0</sub><sup>a</sup> x f(x) dx + ∫<sub>a</sub><sup>∞</sup> x f(x) dx ≥ ∫<sub>a</sub><sup>∞</sup> a f(x) dx = a · P(X ≥ a)</div>
+<p>Dividing by <em>a</em> yields the exact same bound. <em>(In full measure-theoretic generality, for any X ≥ 0: a · <b>1</b><sub>{X ≥ a}</sub> ≤ X ⇒ a P(X ≥ a) ≤ E[X].)</em> <b>Tightness:</b> equality holds for a two-point law placing mass <em>p</em> at <em>a</em> and <em>1 − p</em> at <em>0</em>, since <em>E[X] = pa</em> and <em>P(X ≥ a) = p = E[X]/a</em>. ∎</p>
+</div>
+
+<h4>2. Chebyshev's Inequality</h4>
+<p><b>Theorem.</b> Let <em>X</em> be any random variable with finite mean <em>μ = E[X]</em> and finite variance <em>σ² = Var(X) &gt; 0</em>. Then for every <em>k &gt; 0</em> (equivalently setting <em>ε = kσ</em>):</p>
+<div class="math-block">P(|X − μ| ≥ kσ) ≤ <span class="frac"><span>1</span><span>k²</span></span> &nbsp;&nbsp; ⇔ &nbsp;&nbsp; P(|X − μ| ≥ ε) ≤ <span class="frac"><span>σ²</span><span>ε²</span></span></div>
+<div class="proof">
+<p><b>Proof (from Markov's inequality).</b> The random variable <em>Y = (X − μ)²</em> is non-negative with expectation <em>E[Y] = Var(X) = σ²</em>. Since the events <em>{|X − μ| ≥ kσ}</em> and <em>{(X − μ)² ≥ k²σ²}</em> are identical, applying Markov's inequality to <em>Y</em> with threshold <em>a = k²σ² &gt; 0</em> gives:</p>
+<div class="math-block">P(|X − μ| ≥ kσ) = P((X − μ)² ≥ k²σ²) ≤ <span class="frac"><span>E[(X − μ)²]</span><span>k²σ²</span></span> = <span class="frac"><span>σ²</span><span>k²σ²</span></span> = <span class="frac"><span>1</span><span>k²</span></span></div>
+<p><b>Continuous direct proof.</b> Integrating <em>(x − μ)² f(x)</em> only over the region <em>A = {x : |x − μ| ≥ kσ}</em> yields <em>σ² ≥ ∫<sub>A</sub> (x − μ)² f(x) dx ≥ k²σ² ∫<sub>A</sub> f(x) dx = k²σ² P(|X − μ| ≥ kσ)</em>. Dividing by <em>k²σ²</em> gives the bound. <b>Tightness:</b> for any <em>k ≥ 1</em>, equality is achieved by the symmetric three-point distribution assigning probability <em>1/(2k²)</em> to <em>μ ± kσ</em> and <em>1 − 1/k²</em> to <em>μ</em>. ∎</p>
+</div>
+<p><b>Connection to the course:</b> Applying Chebyshev's inequality to the sample mean <em>X̄<sub>n</sub></em> of i.i.d. variables (where <em>Var(X̄<sub>n</sub>) = σ²/n</em>) immediately yields <em>P(|X̄<sub>n</sub> − μ| ≥ ε) ≤ σ²/(nε²) → 0</em>, proving the <b>Weak Law of Large Numbers</b> in three lines.</p>
+</div>
+
+<div class="box">
+<h4 style="margin-top:0">Empirical Verification &amp; Sharpness of the Bounds</h4>
+<p>Compare the true tail probability <em>P(|X − μ| ≥ kσ)</em> against Chebyshev's universal bound <em>1/k²</em> for standard distributions—including the <b>three-point extremal law</b> that hits the Chebyshev bound at <em>k<sub>ext</sub></em>—and check Markov's bound <em>E[X]/a</em> on an Exponential(1) variable.</p>
+<div class="controls-grid">
+<div class="control-panel"><label>k for extremal 3-point law</label><input type="number" id="chK" min="1.2" max="5" step="0.2" value="2" onchange="runIneq()"></div>
+</div>
+<button class="action-btn" onclick="runIneq()">Verify Markov &amp; Chebyshev Bounds</button>
+<div class="figrow"><div class="fig" id="figMarkov"></div><div class="fig" id="figCheb"></div></div>
+<p class="caption" id="capIneq"></p>
+<div id="tabIneq"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+let rand=Math.random;
+const getSeed=()=>{let s=parseInt($('seed').value);if(!isFinite(s)){s=2026;$('seed').value=s;}return s;};
+const g=(v,d=4)=>{if(v===null||v===undefined||Number.isNaN(v))return '-';if(!isFinite(v))return v>0?'∞':'−∞';const a=Math.abs(v);if(a!==0&&(a>=1e6||a<1e-3))return v.toExponential(d-1);return String(+v.toPrecision(d));};
+const fmtP=p=>p<1e-300?'< 1e-300':(p<1e-4?p.toExponential(2):p.toFixed(4));
+const clampN=(id,lo,hi,d)=>{let v=parseFloat($(id).value);if(!isFinite(v))v=d;v=Math.min(hi,Math.max(lo,v));$(id).value=v;return v;};
+function randn(){let u=0;while(u===0)u=rand();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rand());}
+function erfc(x){const z=Math.abs(x),t=1/(1+.5*z);const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?r:2-r;}
+const Phi=z=>.5*erfc(-z/Math.SQRT2),phi=z=>Math.exp(-.5*z*z)/Math.sqrt(2*Math.PI);
+function ksP(D,n){const x=Math.sqrt(n)*D;if(x<.2)return 1;let s=0;for(let j=1;j<=100;j++){const t=Math.exp(-2*j*j*x*x);s+=(j%2?1:-1)*t;if(t<1e-16)break;}return Math.min(1,Math.max(0,2*s));}
+function ksStat(arr,F){const a=Float64Array.from(arr).sort(),n=a.length;let D=0;for(let i=0;i<n;i++){const f=F(a[i]);D=Math.max(D,Math.abs((i+1)/n-f),Math.abs(i/n-f));}return D;}
+const mean=a=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i];return s/a.length;};
+const variance=a=>{const m=mean(a);let s=0;for(let i=0;i<a.length;i++)s+=(a[i]-m)**2;return s/(a.length-1);};
+
+// ---------- charts ----------
+const COL={ink:'#3d4a3e',grid:'#e6dfd3',sage:'#728c75',light:'#a3b899',ocra:'#e8b86b',red:'#e06651',violet:'#8f729e',blue:'#5b86a8',muted:'#7a7060'};
+const TX=(x,y,s,o={})=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-family="Georgia,serif" font-size="${o.size||12}" fill="${o.fill||COL.muted}" text-anchor="${o.anchor||'middle'}"${o.bold?' font-weight="bold"':''}${o.rot?` transform="rotate(${o.rot} ${x} ${y})"`:''}>${esc(s)}</text>`;
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const pow10=v=>'10'+String(Math.round(v)).split('').map(c=>SUP[c]).join('');
+function niceTicks(lo,hi,n){const span=hi-lo,raw=span/n,e=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/e,st=(f<=1?1:f<=2?2:f<=5?5:10)*e,out=[];for(let v=Math.ceil(lo/st-1e-9)*st;v<=hi+1e-9*st;v+=st)out.push(+v.toPrecision(12));return out;}
+function legend(items,x,y,w){let s='',cx=x,cy=y;items.forEach(it=>{const wd=17+it.name.length*5.6+14;if(w&&cx+wd>w){cx=x;cy+=15;}
+  if(it.line)s+=`<line x1="${cx}" x2="${cx+14}" y1="${cy-3.5}" y2="${cy-3.5}" stroke="${it.color}" stroke-width="2"${it.dash?' stroke-dasharray="4 3"':''}/>`;
+  else if(it.box)s+=`<rect x="${cx}" y="${cy-9}" width="10" height="10" fill="${it.color}" opacity=".75"/>`;
+  else s+=`<circle cx="${cx+5}" cy="${cy-3.5}" r="3.2" fill="${it.color}"/>`;
+  s+=TX(cx+17,cy,it.name,{anchor:'start'});cx+=wd;});return s;}
+let uid=0;
+function chart(o,fn){
+  const w=o.w||460,h=o.h||320,l=o.l||56,r=14,nl=o.legend&&o.legend.length?Math.max(1,Math.ceil(o.legend.reduce((a,it)=>a+17+it.name.length*5.6+14,0)/(w-l-r))):0,t=30+nl*15,b=o.xl?48:32,pw=w-l-r,ph=h-t-b,id='cp'+(++uid);
+  const X=x=>l+(x-o.xmin)/(o.xmax-o.xmin)*pw,Y=y=>t+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  const xt=o.xticks||niceTicks(o.xmin,o.xmax,6),yt=o.yticks||niceTicks(o.ymin,o.ymax,5),xf=o.xfmt||(v=>g(v,3)),yf=o.yfmt||(v=>g(v,3));
+  let s=TX(w/2,16,o.title,{size:13.5,fill:COL.ink,bold:true});
+  if(nl)s+=legend(o.legend,l,36,w-r);
+  yt.forEach(v=>{const y=Y(v);if(y>=t-1&&y<=t+ph+1)s+=`<line x1="${l}" x2="${w-r}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${COL.grid}"/>`+TX(l-6,y+3.5,yf(v),{anchor:'end'});});
+  xt.forEach(v=>{const x=X(v);if(x>=l-1&&x<=w-r+1)s+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${t}" y2="${t+ph}" stroke="${COL.grid}"/>`+TX(x,t+ph+15,xf(v));});
+  s+=`<rect x="${l}" y="${t}" width="${pw}" height="${ph}" fill="none" stroke="${COL.muted}"/><clipPath id="${id}"><rect x="${l}" y="${t}" width="${pw}" height="${ph}"/></clipPath><g clip-path="url(#${id})">${fn(X,Y)}</g>`;
+  if(o.xl)s+=TX(l+pw/2,h-6,o.xl);if(o.yl)s+=TX(13,t+ph/2,o.yl,{rot:-90});
+  return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(o.title)}">${s}</svg>`;
+}
+const poly=(pts,X,Y,col,wd,extra='')=>`<polyline fill="none" stroke="${col}" stroke-width="${wd}" ${extra} points="${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`;
+const dots=(pts,X,Y,col,r=3.4)=>pts.map(p=>`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="${r}" fill="${col}" stroke="#FFFDF9" stroke-width="1"/>`).join('');
+const bars=(bs,X,Y,fill=COL.light,stroke=COL.sage)=>bs.map(b=>`<rect x="${X(b[0]).toFixed(1)}" y="${Y(b[2]).toFixed(1)}" width="${Math.max(0,X(b[1])-X(b[0])-.6).toFixed(1)}" height="${Math.max(0,Y(0)-Y(b[2])).toFixed(1)}" fill="${fill}" fill-opacity=".8" stroke="${stroke}" stroke-width=".6"/>`).join('');
+function histBins(arr,lo,hi,nb){const w=(hi-lo)/nb,c=new Array(nb).fill(0);for(const v of arr){if(v>=lo&&v<hi)c[Math.floor((v-lo)/w)]++;}return c.map((k,i)=>[lo+i*w,lo+(i+1)*w,k/(arr.length*w)]);}
+
+// ============ EXERCISE 1: GBM vs OU ============
+function runSDE(){
+  rand=mulberry32(getSeed());
+  const S0=clampN('s0',0.5,100,10),T=clampN('sT',0.5,20,5),mu=clampN('gMu',-0.5,1,0.1),sig=clampN('gSig',0.01,1.5,0.3);
+  const K=clampN('ouK',0.05,5,0.8),th=clampN('ouTh',-20,100,10),sigOU=clampN('ouSig',0.1,20,2.5);
+  const R=Math.round(clampN('sR',200,5000,2000));
+  const steps=200,dt=T/steps,sqdt=Math.sqrt(dt);
+  const phiOU=Math.exp(-K*dt),sdOU=sigOU*Math.sqrt((1-phiOU*phiOU)/(2*K));
+  const driftGBM=(mu-0.5*sig*sig)*dt,volGBM=sig*sqdt;
+
+  const gbmPaths=[],ouPaths=[],termG=new Float64Array(R),termO=new Float64Array(R);
+  for(let r=0;r<R;r++){
+    let s=S0,x=S0;
+    const pG=r<6?[[0,s]]:null,pO=r<6?[[0,x]]:null;
+    for(let i=1;i<=steps;i++){
+      const z=randn();
+      s*=Math.exp(driftGBM+volGBM*z);
+      x=th+(x-th)*phiOU+sdOU*z;
+      if(pG){pG.push([i*dt,s]);pO.push([i*dt,x]);}
+    }
+    termG[r]=s;termO[r]=x;
+    if(pG){gbmPaths.push(pG);ouPaths.push(pO);}
+  }
+
+  const ts=Array.from({length:steps+1},(_,i)=>i*dt);
+  const gMean=t=>S0*Math.exp(mu*t),gSD=t=>S0*Math.exp(mu*t)*Math.sqrt(Math.exp(sig*sig*t)-1);
+  const oMean=t=>th+(S0-th)*Math.exp(-K*t),oSD=t=>sigOU*Math.sqrt((1-Math.exp(-2*K*t))/(2*K));
+  const gColors=[COL.sage,COL.blue,COL.violet,COL.ocra,COL.red,COL.light];
+
+  const gMax=Math.max(...gbmPaths.flat().map(p=>p[1]),gMean(T)+2*gSD(T))*1.05;
+  $('figGBM').innerHTML=chart({title:'Geometric Brownian Motion (6 paths)',xmin:0,xmax:T,ymin:0,ymax:gMax,xl:'time t',yl:'S_t',
+    legend:[{name:'mean E[S_t]',color:COL.red,line:true,dash:true},{name:'±2 sd band',color:COL.muted,line:true,dash:true}]},
+    (X,Y)=>gbmPaths.map((p,i)=>poly(p,X,Y,gColors[i],1.4)).join('')+
+      poly(ts.map(t=>[t,gMean(t)]),X,Y,COL.red,2,'stroke-dasharray="6 4"')+
+      poly(ts.map(t=>[t,gMean(t)+2*gSD(t)]),X,Y,COL.muted,1.2,'stroke-dasharray="3 3"')+
+      poly(ts.map(t=>[t,Math.max(0,gMean(t)-2*gSD(t))]),X,Y,COL.muted,1.2,'stroke-dasharray="3 3"'));
+
+  const oVals=ouPaths.flat().map(p=>p[1]);
+  const oMin=Math.min(...oVals,oMean(T)-2.5*oSD(T))-0.5,oMax=Math.max(...oVals,oMean(T)+2.5*oSD(T))+0.5;
+  $('figOU').innerHTML=chart({title:'Ornstein–Uhlenbeck (6 paths, same dW_t)',xmin:0,xmax:T,ymin:oMin,ymax:oMax,xl:'time t',yl:'X_t',
+    legend:[{name:'mean E[X_t]',color:COL.red,line:true,dash:true},{name:'long-term θ',color:COL.sage,line:true,dash:true},{name:'±2 sd band',color:COL.muted,line:true,dash:true}]},
+    (X,Y)=>`<line x1="${X(0)}" x2="${X(T)}" y1="${Y(th)}" y2="${Y(th)}" stroke="${COL.sage}" stroke-width="1.3" stroke-dasharray="2 3"/>`+
+      ouPaths.map((p,i)=>poly(p,X,Y,gColors[i],1.4)).join('')+
+      poly(ts.map(t=>[t,oMean(t)]),X,Y,COL.red,2,'stroke-dasharray="6 4"')+
+      poly(ts.map(t=>[t,oMean(t)+2*oSD(t)]),X,Y,COL.muted,1.2,'stroke-dasharray="3 3"')+
+      poly(ts.map(t=>[t,oMean(t)-2*oSD(t)]),X,Y,COL.muted,1.2,'stroke-dasharray="3 3"'));
+
+  const muLn=Math.log(S0)+(mu-0.5*sig*sig)*T,sdLn=sig*Math.sqrt(T);
+  const lognormPDF=x=>x<=0?0:Math.exp(-((Math.log(x)-muLn)**2)/(2*sdLn*sdLn))/(x*sdLn*Math.sqrt(2*Math.PI));
+  const loG=0,hiG=Math.exp(muLn+3.2*sdLn),hbG=histBins(termG,loG,hiG,34);
+  const maxDG=Math.max(...hbG.map(b=>b[2]),...Array.from({length:120},(_,i)=>lognormPDF(hiG*(i+1)/120)))*1.1;
+  $('figHistGBM').innerHTML=chart({title:`Terminal S_T vs Lognormal (t = ${T})`,xmin:loG,xmax:hiG,ymin:0,ymax:maxDG,xl:'S_T',yl:'density',
+    legend:[{name:'simulated',color:COL.light,box:true},{name:'Lognormal PDF',color:COL.red,line:true}]},
+    (X,Y)=>bars(hbG,X,Y)+poly(Array.from({length:150},(_,i)=>[hiG*(i+1)/150,lognormPDF(hiG*(i+1)/150)]),X,Y,COL.red,2.2));
+
+  const mO=oMean(T),sO=oSD(T),loO=mO-4*sO,hiO=mO+4*sO,hbO=histBins(termO,loO,hiO,34);
+  const normPDF=x=>phi((x-mO)/sO)/sO,maxDO=Math.max(...hbO.map(b=>b[2]),normPDF(mO))*1.12;
+  $('figHistOU').innerHTML=chart({title:`Terminal X_T vs Normal (t = ${T})`,xmin:loO,xmax:hiO,ymin:0,ymax:maxDO,xl:'X_T',yl:'density',
+    legend:[{name:'simulated',color:COL.light,box:true},{name:'Normal PDF',color:COL.red,line:true}]},
+    (X,Y)=>bars(hbO,X,Y)+poly(Array.from({length:150},(_,i)=>[loO+(hiO-loO)*i/149,normPDF(loO+(hiO-loO)*i/149)]),X,Y,COL.red,2.2));
+
+  const dg=ksStat(termG,x=>x<=0?0:Phi((Math.log(x)-muLn)/sdLn)),do_=ksStat(termO,x=>Phi((x-mO)/sO));
+  const okP=p=>p>0.01?`<span class="ok">p = ${fmtP(p)}</span>`:`<span class="no">p = ${fmtP(p)}</span>`;
+  $('tabSDE').innerHTML=`<table class="num"><tr><th>Process (t = ${T}, R = ${R})</th><th>Mean (sim / theory)</th><th>Variance (sim / theory)</th><th>KS test vs exact law</th></tr>
+  <tr><td><b>GBM (S<sub>T</sub>)</b></td><td>${g(mean(termG),4)} / ${g(gMean(T),4)}</td><td>${g(variance(termG),4)} / ${g(gSD(T)**2,4)}</td><td>D = ${g(dg,3)}, ${okP(ksP(dg,R))}</td></tr>
+  <tr><td><b>OU (X<sub>T</sub>)</b></td><td>${g(mean(termO),4)} / ${g(mO,4)}</td><td>${g(variance(termO),4)} / ${g(sO**2,4)}</td><td>D = ${g(do_,3)}, ${okP(ksP(do_,R))}</td></tr></table>`;
+  $('capSDE').innerHTML=`Figure 1 (seed ${getSeed()}, ${steps} steps). GBM stays strictly positive with expanding skewed variance (lognormal), while OU oscillates symmetrically around θ = ${th} with bounded variance approaching σ<sub>OU</sub>²/(2κ) = ${g(sigOU*sigOU/(2*K),4)}.`;
+}
+
+// ============ EXERCISE 2: MULTINOMIAL -> POISSON ============
+function lfact(n){let s=0;for(let i=2;i<=n;i++)s+=Math.log(i);return s;}
+function poisPMF(x,lam){return Math.exp(-lam+x*Math.log(lam)-lfact(x));}
+function multiPMF(x1,x2,n,p1,p2){const x0=n-x1-x2;if(x0<0)return 0;const p0=1-p1-p2;if(p0<=0)return 0;
+  return Math.exp(lfact(n)-lfact(x1)-lfact(x2)-lfact(x0)+x1*Math.log(p1)+x2*Math.log(p2)+x0*Math.log(p0));}
+
+function runMulti(){
+  const l1=clampN('mL1',0.2,10,1.5),l2=clampN('mL2',0.2,10,2.5),Lam=l1+l2;
+  const ns=[10,20,40,80,160,320,640].filter(n=>n>Lam);
+  const maxX1=Math.ceil(l1+4*Math.sqrt(l1)+3),maxX2=Math.ceil(l2+4*Math.sqrt(l2)+3);
+  const tvs=[],maxDiffs=[],covs=[];
+  ns.forEach(n=>{
+    const p1=l1/n,p2=l2/n;let tv=0,md=0;
+    for(let x1=0;x1<=maxX1;x1++)for(let x2=0;x2<=maxX2;x2++){
+      const pm=multiPMF(x1,x2,n,p1,p2),pp=poisPMF(x1,l1)*poisPMF(x2,l2),d=Math.abs(pm-pp);
+      tv+=d;if(d>md)md=d;
+    }
+    tvs.push(Math.max(1e-12,0.5*tv));maxDiffs.push(md);covs.push(-(l1*l2)/n);
+  });
+  const lx=ns.map(Math.log10),ly=tvs.map(Math.log10),y0=Math.floor(Math.min(...ly)-0.1),y1=Math.ceil(Math.max(...ly)+0.1);
+  const refPts=lx.map(v=>[v,ly[0]-(v-lx[0])]);
+  $('figMultiTV').innerHTML=chart({title:'Total variation distance vs n (log-log)',xmin:lx[0]-0.1,xmax:lx[lx.length-1]+0.1,ymin:y0,ymax:y1,
+    xticks:lx,xfmt:v=>String(Math.round(Math.pow(10,v))),yticks:Array.from({length:y1-y0+1},(_,i)=>y0+i),yfmt:pow10,xl:'n',yl:'½ Σ|P_Mult − P_Pois|',
+    legend:[{name:'exact TV distance',color:COL.sage,dot:true},{name:'O(1/n) slope −1',color:COL.red,line:true,dash:true}]},
+    (X,Y)=>poly(refPts,X,Y,COL.red,1.6,'stroke-dasharray="5 4"')+poly(lx.map((v,i)=>[v,ly[i]]),X,Y,COL.sage,1.8)+dots(lx.map((v,i)=>[v,ly[i]]),X,Y,COL.sage));
+
+  const lyC=covs.map(v=>Math.log10(Math.abs(v))),cy0=Math.floor(Math.min(...lyC)-0.1),cy1=Math.ceil(Math.max(...lyC)+0.1);
+  $('figMultiCov').innerHTML=chart({title:'|Cov(X₁, X₂)| = λ₁λ₂/n (asymptotic independence)',xmin:lx[0]-0.1,xmax:lx[lx.length-1]+0.1,ymin:cy0,ymax:cy1,
+    xticks:lx,xfmt:v=>String(Math.round(Math.pow(10,v))),yticks:Array.from({length:cy1-cy0+1},(_,i)=>cy0+i),yfmt:pow10,xl:'n',yl:'|Cov(X₁, X₂)|',
+    legend:[{name:'λ₁λ₂/n',color:COL.violet,dot:true}]},
+    (X,Y)=>poly(lx.map((v,i)=>[v,lyC[i]]),X,Y,COL.violet,1.8)+dots(lx.map((v,i)=>[v,lyC[i]]),X,Y,COL.violet));
+
+  $('tabMulti').innerHTML=`<table class="num"><tr><th>n</th><th>p₁ = λ₁/n</th><th>p₂ = λ₂/n</th><th>TV distance</th><th>max |P<sub>Mult</sub> − P<sub>Pois</sub>|</th><th>Cov(X₁, X₂) = −λ₁λ₂/n</th></tr>`+
+    ns.map((n,i)=>`<tr><td>${n}</td><td>${(l1/n).toFixed(4)}</td><td>${(l2/n).toFixed(4)}</td><td>${g(tvs[i],4)}</td><td>${g(maxDiffs[i],4)}</td><td>${g(covs[i],4)}</td></tr>`).join('')+`</table>`;
+  $('capMulti').innerHTML=`Figure 2 (λ₁ = ${l1}, λ₂ = ${l2}, Λ = ${Lam}). Both the total variation distance between the joint Multinomial and independent Poisson product law and the negative covariance −λ₁λ₂/n decay strictly as O(1/n).`;
+}
+
+// ============ EXERCISE 3: MARKOV & CHEBYSHEV ============
+function runIneq(){
+  const kExt=clampN('chK',1.2,5,2);
+  const as=Array.from({length:80},(_,i)=>1+i*0.06);
+  $('figMarkov').innerHTML=chart({title:'Markov inequality on Exp(1) (E[X] = 1)',xmin:1,xmax:5.8,ymin:0,ymax:1.05,xl:'threshold a',yl:'probability',
+    legend:[{name:'Markov bound 1/a',color:COL.red,line:true,dash:true},{name:'exact P(X ≥ a) = e^(−a)',color:COL.sage,line:true}]},
+    (X,Y)=>poly(as.map(a=>[a,1/a]),X,Y,COL.red,2,'stroke-dasharray="5 4"')+poly(as.map(a=>[a,Math.exp(-a)]),X,Y,COL.sage,2.4));
+
+  const ks=Array.from({length:80},(_,i)=>1+i*0.05);
+  const normTail=k=>2*(1-Phi(k));
+  const expTail=k=>Math.exp(-(1+k));
+  const extPt=[[kExt,1/(kExt*kExt)]];
+  $('figCheb').innerHTML=chart({title:'Chebyshev bound 1/k² vs exact tails',xmin:1,xmax:5,ymin:0,ymax:1.05,xl:'k (standard deviations)',yl:'P(|X − μ| ≥ kσ)',
+    legend:[{name:'Chebyshev 1/k²',color:COL.red,line:true,dash:true},{name:'Exp(1)',color:COL.ocra,line:true},{name:'Normal',color:COL.sage,line:true},{name:`Extremal (k=${kExt})`,color:COL.violet,dot:true}]},
+    (X,Y)=>poly(ks.map(k=>[k,1/(k*k)]),X,Y,COL.red,2,'stroke-dasharray="5 4"')+
+      poly(ks.map(k=>[k,expTail(k)]),X,Y,COL.ocra,2)+
+      poly(ks.map(k=>[k,normTail(k)]),X,Y,COL.sage,2.2)+
+      dots(extPt,X,Y,COL.violet,5.5));
+
+  const kRows=[1.5,2,3,4];
+  $('tabIneq').innerHTML=`<table class="num"><tr><th>k</th><th>Chebyshev bound 1/k²</th><th>Normal 2(1−Φ(k))</th><th>Exp(1) e<sup>−(1+k)</sup></th><th>Uniform(0,1)</th></tr>`+
+    kRows.map(k=>`<tr><td>${k}</td><td><b>${(1/(k*k)).toFixed(4)}</b></td><td>${fmtP(normTail(k))}</td><td>${fmtP(expTail(k))}</td><td>${k>Math.sqrt(3)?'0.0000':(1-k/Math.sqrt(3)).toFixed(4)}</td></tr>`).join('')+`</table>`;
+  $('capIneq').innerHTML=`Figure 3. Left: Markov's bound 1/a always dominates e<sup>−a</sup> for Exp(1). Right: Chebyshev's bound 1/k² holds universally regardless of distribution shape; the violet point shows the 3-point extremal distribution P(X = ±${kExt}) = ${g(1/(2*kExt*kExt),3)}, P(X = 0) = ${g(1-1/(kExt*kExt),3)}, which attains exact equality.`;
+}
+
+function runAll(){runSDE();runMulti();runIneq();}
+runAll();
+</script>
+</body>
+</html>
